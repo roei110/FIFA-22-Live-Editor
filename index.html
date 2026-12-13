@@ -1,0 +1,1089 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<script>(function(){var l="he";try{l=new URLSearchParams(location.search).get("lang")||localStorage.getItem("lang")||"he"}catch(e){}if(l!=="en")l="he";document.documentElement.lang=l;document.documentElement.dir=l==="en"?"ltr":"rtl"})()</script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>הקיבוצון</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600&family=Secular+One&family=Gveret+Levin&family=Caveat:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{--tb:64px;--sb:250px;--ink:#1f1b3d;--sun:#ffb400;--coral:#ff5d73;--mint:#27b59a;--sky:#4aa8ff;--violet:#7a5cff;--bg:#fffaf3}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+body{font-family:'Rubik','Heebo','Segoe UI',Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.7;-webkit-text-size-adjust:100%}
+h1,h2,h3,h4{font-family:'Secular One','Rubik',sans-serif;font-weight:400}
+button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+/* top bar */
+#tb{position:fixed;inset:0 0 auto;height:var(--tb);display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:0 18px;background:rgba(255,251,244,.78);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);z-index:30}
+#tb::after{content:"";position:absolute;inset:auto 0 -2px;height:3px;background:linear-gradient(90deg,var(--coral),var(--sun),var(--mint),var(--sky),var(--violet))}
+#tb h1{font-size:clamp(1.9rem,4.6vw,3rem);line-height:1;text-align:center;background:linear-gradient(90deg,var(--coral),var(--sun) 55%,var(--mint));-webkit-background-clip:text;background-clip:text;color:transparent}
+.r,.l{display:flex;align-items:center;gap:10px}.l{justify-content:flex-end}
+.sub{font-size:.9rem;font-weight:500;opacity:.75}
+#date{background:#1f1b3d0f;padding:3px 14px;border-radius:20px;font-size:.88rem;font-weight:500}
+.ib{width:32px;height:32px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font-size:1rem}
+#menu{display:none}
+/* sidebar (semi-transparent) */
+#sb{position:fixed;top:var(--tb);right:0;bottom:0;width:var(--sb);padding:10px 12px;background:rgba(255,255,255,.42);backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4);border-left:1px solid #ffffff80;overflow:hidden;z-index:20;transition:transform .35s ease;display:flex;flex-direction:column;scrollbar-width:none}
+#nav{flex:1 1 auto;min-height:0;overflow-y:auto;scrollbar-width:thin;padding-bottom:26px;-webkit-mask-image:linear-gradient(#000 calc(100% - 26px),transparent);mask-image:linear-gradient(#000 calc(100% - 26px),transparent)}
+.grp{font-size:.78rem;font-weight:600;color:var(--coral);margin:8px 10px 2px;letter-spacing:.04em}
+#nav a{display:flex;align-items:center;gap:10px;padding:5px 12px;line-height:1.35;border-radius:12px;cursor:pointer;transition:.25s;font-size:.95rem}
+#nav a i{font-style:normal;flex:none;width:1.4em;text-align:center;font-size:1.05rem}
+#nav a.k{padding-right:22px;font-size:.9rem}
+#nav a.on{background:linear-gradient(90deg,var(--ink),#3a3470);color:#fff}
+@media(hover:hover){#nav a:hover:not(.on){background:#ffffffa0;transform:translateX(-3px)}}
+#ed{flex:none;max-height:46%;overflow-y:auto;display:flex;flex-direction:column;gap:6px;padding-top:10px;border-top:1px solid #1f1b3d18}
+#ed button{font-size:.82rem;padding:7px 10px;border-radius:10px;text-align:right;background:#ffffffa0;transition:.2s}
+@media(hover:hover){#ed button:hover{background:var(--sun)}}
+#ed .main{background:var(--ink);color:#fff}
+.edh{font-size:.75rem;color:var(--mint);font-weight:600}
+#shade{display:none}
+/* screens: only one visible at a time, navigation only through the sidebar */
+main{position:fixed;inset:0}
+.scr{position:absolute;inset:0;overflow:hidden;background:var(--bg0,var(--bg));opacity:0;visibility:hidden;transform:translateY(14px);transition:opacity .45s,transform .45s,visibility 0s .45s}
+.scr.active{opacity:1;visibility:visible;transform:none;transition-delay:0s}
+.scr::before,.scr::after{content:"";position:absolute;border-radius:50%;pointer-events:none;animation:drift 22s ease-in-out infinite alternate;will-change:transform}
+.scr::before{width:75vmax;height:75vmax;background:radial-gradient(circle,var(--b1) 0,transparent 62%);top:-34vmax;right:-26vmax;opacity:.85}
+.scr::after{width:65vmax;height:65vmax;background:radial-gradient(circle,var(--b2) 0,transparent 62%);bottom:-32vmax;left:-22vmax;opacity:.8;animation-delay:-9s;animation-direction:alternate-reverse}
+.scr:not(.active)::before,.scr:not(.active)::after{animation-play-state:paused}
+@keyframes drift{to{transform:translate(6vmax,5vmax) scale(1.12)}}
+.sc{position:absolute;inset:0;z-index:1;overflow-y:auto;overflow-x:hidden;display:flex;flex-direction:column;padding:calc(var(--tb) + 12px) calc(clamp(14px,4vw,48px) + var(--sb)) 62px clamp(14px,4vw,48px);scrollbar-width:thin;scrollbar-color:#1f1b3d33 transparent;overscroll-behavior:contain}
+.wrap{flex:1 0 auto;display:flex;flex-direction:column;width:100%;max-width:1100px;margin:0 auto}
+.cnt{margin:auto 0;width:100%}
+.hd{font-size:clamp(1.6rem,3.4vw,2.6rem);text-align:center;margin-bottom:14px}
+.hd::after{content:"";display:block;width:0;height:6px;border-radius:6px;background:linear-gradient(90deg,var(--coral),var(--sun));margin:6px auto 0;transition:width .8s .3s}.in .hd::after{width:90px}
+.hd small{font-size:.4em;opacity:.55;margin-inline-start:.6em;font-family:'Rubik',sans-serif}
+.none{text-align:center;opacity:.7;margin-bottom:16px}
+.x{position:absolute;top:-8px;left:calc(-8px + 34px*var(--k,0));width:28px;height:28px;border-radius:50%;background:var(--coral);color:#fff;font-size:.8rem;z-index:6;box-shadow:0 4px 10px #0004}
+.x.e,.sx.e{background:var(--ink)}
+.x.t,.sx.t{background:#3f7be8}
+.sxa{position:absolute;top:calc(var(--tb) + 10px);left:calc(16px + 36px*var(--k,0));z-index:6;height:30px;padding:0 14px;border-radius:15px;background:var(--coral);color:#fff;font-size:.8rem;box-shadow:0 4px 10px #0004}
+.sx{position:absolute;top:calc(var(--tb) + 10px);left:calc(16px + 36px*var(--k,0));z-index:6;width:30px;height:30px;border-radius:50%;background:var(--coral);color:#fff;box-shadow:0 4px 10px #0004}
+.fab{position:absolute;left:16px;bottom:14px;z-index:6;background:var(--ink);color:#fff;padding:8px 18px;border-radius:24px;font-size:.88rem;font-weight:500;box-shadow:0 6px 18px #1f1b3d44;transition:.25s}
+@media(hover:hover){.fab:hover{background:var(--coral);transform:translateY(-3px)}}
+/* articles */
+.art{--bg0:#fffaf3;--b1:#ffe0a8;--b2:#c9f0e3}.art:nth-of-type(even){--bg0:#f3fbf8;--b1:#bfe6f5;--b2:#ffd8d8}
+.art .wrap{display:grid;gap:clamp(14px,3vw,40px);align-content:start;align-items:start;margin-bottom:auto}
+.art.im .wrap{grid-template-columns:minmax(0,var(--iw,44%)) minmax(0,1fr)}
+.ht{margin-bottom:.5em}
+.art h2{display:inline;font-size:min(calc(var(--ts,3.4)*1rem),9vw);line-height:1.3;padding:0 .12em;background:linear-gradient(transparent 62%,#ffb40077 62%) no-repeat 100% 0;background-size:0 100%;transition:background-size 1s .3s;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.art.in h2{background-size:100% 100%}
+.art .bd{font-size:calc(var(--bs,1.2)*1rem);line-height:1.75}.art .bd p+p{margin-top:.7em}
+.art.lg:not(.im) .bd{column-width:300px;column-gap:36px}
+.art img{width:100%;max-height:calc(var(--ih,60)*1svh);object-fit:cover;border-radius:6px 34px 6px 34px;box-shadow:-12px 12px 0 var(--coral),0 18px 40px #1f1b3d33;display:block;transform:rotate(-1.2deg)}
+/* scattered pictures + quotes + confessions */
+.pics{--bg0:#eef8ff;--b1:#a9dcff;--b2:#ffc9e0}
+.phs,.qs,.cfq{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:24px 20px}
+.ph{position:relative;width:var(--w);transform:rotate(var(--r)) translateY(var(--y));transition:.35s}
+.ph img{width:100%;max-height:36svh;object-fit:cover;border-radius:14px;box-shadow:0 12px 28px #1f1b3d40;display:block;background:#ffffff80}
+.ph figcaption{margin-top:8px;text-align:center;font-size:.9rem;font-weight:500;opacity:.85}
+.quo{--bg0:#fff4d6;--b1:#ffcf6e;--b2:#ff9fb2}
+.q{position:relative;width:var(--w);padding:22px 26px;transform:rotate(var(--r)) translateY(var(--y));border-radius:4px 24px 4px 24px;box-shadow:0 10px 24px #1f1b3d2e;transition:.3s;font-size:var(--fs)}
+.q p{font-family:'Secular One','Rubik',sans-serif;line-height:1.5}.q b{display:block;margin-top:10px;font-size:.8em;font-family:'Rubik',sans-serif;font-weight:500;opacity:.8}
+@media(hover:hover){.ph:hover,.q:hover{transform:scale(1.05);z-index:3}}
+.cfs{--bg0:#241a46;--b1:#7a5cff;--b2:#ff5d9e;color:#fff}.cfs .hd::after{background:linear-gradient(90deg,#ff5d9e,#ffb400)}
+.cfc{position:relative;width:var(--w);transform:rotate(var(--r)) translateY(var(--y));background:#ffffff1a;border:1px solid #ffffff33;backdrop-filter:blur(6px);border-radius:20px;padding:18px 20px;font-size:1rem;transition:.3s;box-shadow:0 8px 22px #0004}
+@media(hover:hover){.cfc:hover{background:#ffffff2e;transform:scale(1.04);z-index:3}}
+/* horoscope */
+.hor{--bg0:#0e1635;--b1:#3b4fd8;--b2:#8a3fd1;color:#fff}.hor .hd::after{background:linear-gradient(90deg,#8fa2ff,#ffb400)}
+.hs{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;align-items:start}
+.hp{background:#ffffff14;border:1px solid #ffffff2b;border-radius:18px;padding:14px 16px;cursor:pointer;transition:.3s}
+@media(hover:hover){.hp:hover{background:#ffffff26;transform:translateY(-4px)}}
+.hp h3{display:flex;align-items:center;gap:10px;font-size:1.3rem}.hp h3 i{font-style:normal;font-size:1.9rem;color:var(--sun)}
+.hp .t{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;opacity:.6;font-size:.95rem;margin-top:6px}
+.zm{position:fixed;z-index:60;overflow:hidden;color:#fff;cursor:pointer;background:radial-gradient(circle at 80% 10%,#4a3f94,#0e1635 70%);transition:top .5s cubic-bezier(.3,.9,.3,1),left .5s cubic-bezier(.3,.9,.3,1),width .5s cubic-bezier(.3,.9,.3,1),height .5s cubic-bezier(.3,.9,.3,1),border-radius .5s}
+.zm.full{top:0!important;left:0!important;width:100vw!important;height:100dvh!important;border-radius:0!important}
+.zi{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px 8vw;opacity:0;transition:opacity .4s .25s}.zm.full .zi{opacity:1}
+.zi i{font-style:normal;font-size:clamp(3.5rem,10vw,6.5rem);color:var(--sun);line-height:1}.zi h3{font-size:clamp(2rem,6vw,3.6rem);margin:6px 0 14px}
+.zt{max-width:760px;font-size:clamp(1.05rem,2.4vw,1.7rem);line-height:1.75;max-height:62dvh;overflow:auto;scrollbar-width:none}.zt::-webkit-scrollbar{display:none}
+.zx{position:absolute;top:16px;left:16px;width:42px;height:42px;border-radius:50%;background:#ffffff26;font-size:1.2rem;z-index:2}
+/* birthdays */
+.bds{--bg0:#fff0f5;--b1:#ffb3c7;--b2:#ffe08a}
+.bl{display:flex;flex-wrap:wrap;justify-content:center;gap:28px}
+.bc{position:relative;text-align:center;width:210px;opacity:0}.in .bc{animation:pop .9s cubic-bezier(.2,1.4,.4,1) both}
+.bc img{width:170px;height:170px;object-fit:cover;border-radius:50%;border:6px solid #fff;box-shadow:0 0 0 5px var(--coral),0 14px 30px #1f1b3d40}
+.bc h3{font-size:1.5rem;margin-top:14px;line-height:1.2}.bc span{display:inline-block;margin-top:6px;background:#fff;padding:2px 14px;border-radius:20px;font-weight:600;color:var(--coral)}
+@keyframes pop{from{transform:scale(.2) rotate(-14deg);opacity:0}to{transform:none;opacity:1}}
+.fx{position:absolute;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.cn{position:absolute;top:-20px;width:9px;height:14px;opacity:.85;animation:fall linear infinite}@keyframes fall{to{transform:translateY(110svh) rotate(720deg)}}
+.bl2{position:absolute;bottom:-140px;width:56px;height:70px;border-radius:50% 50% 48% 48%;opacity:.8;animation:rise linear infinite}
+.bl2::after{content:"";position:absolute;top:70px;left:27px;width:2px;height:60px;background:#1f1b3d55}@keyframes rise{to{transform:translateY(-130svh) translateX(30px)}}
+/* events */
+.evs{--bg0:#e9fbf5;--b1:#8fe3cc;--b2:#c3b6ff}
+.el{display:flex;flex-wrap:wrap;justify-content:center;gap:30px}
+.el figure{position:relative;text-align:center;max-width:min(92%,440px)}
+.el img{max-width:100%;max-height:50svh;border-radius:18px;box-shadow:0 16px 38px #1f1b3d44;display:block;margin:auto}
+.el figcaption{margin-top:14px;font:400 clamp(1.4rem,3vw,2.1rem)/1.2 'Secular One',sans-serif}
+/* birthday age star */
+.pw{position:relative;width:170px;margin:0 auto;filter:drop-shadow(0 4px 6px #1f1b3d55)}
+.age{position:absolute;top:-16px;right:-20px;width:64px;height:64px;display:grid;place-items:center;font-style:normal;background:linear-gradient(135deg,#ffe066,#ff9f1c);clip-path:polygon(50% 0%,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%);z-index:2}
+.age b{font:400 1.15rem/1 'Secular One',sans-serif;color:#7a2e00;margin-top:6px}
+/* poll + games */
+.pollS{--bg0:#eef7ff;--b1:#a8d8ff;--b2:#ffd3ea}.gmS{--bg0:#f3f1ff;--b1:#c8bcff;--b2:#a9f0da}
+.pq{font-size:clamp(1.4rem,3vw,2rem);text-align:center;margin-bottom:16px}
+.po{display:grid;gap:10px;max-width:520px;margin:0 auto}
+.po button{padding:14px 18px;border-radius:16px;background:#fff;font-weight:500;box-shadow:0 6px 16px #1f1b3d1f;transition:.2s;font-size:1.05rem}
+@media(hover:hover){.po button:hover{background:var(--ink);color:#fff;transform:translateY(-2px)}}
+.pn{display:block;width:min(520px,100%);margin:0 auto 12px;padding:12px 16px;border:2px solid #1f1b3d22;border-radius:14px;font:inherit;background:#fff;color:var(--ink)}
+.lnk{display:block;margin:14px auto 0;text-decoration:underline;opacity:.7;font-size:.9rem}
+.pr{max-width:560px;margin:0 auto;display:grid;gap:12px}.plab{display:flex;justify-content:space-between;gap:12px;font-weight:500}
+.bar{height:14px;border-radius:10px;background:#1f1b3d14;overflow:hidden;margin-top:4px}.bar i{display:block;height:100%;border-radius:10px;background:linear-gradient(90deg,var(--coral),var(--sun));transition:width .8s}
+.prow small{opacity:.65}
+.gh{text-align:center;opacity:.75;margin-bottom:12px;font-size:.95rem}
+.gm{max-width:560px;margin:0 auto}.gmsg{text-align:center;min-height:1.7em;margin:8px 0;font-weight:500}
+.cs{border-radius:12px;padding:10px;text-align:center;margin-bottom:8px;color:#1f1b3d;display:flex;flex-direction:column}
+.cg{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.ct{padding:14px 4px;min-height:58px;border-radius:12px;background:#fff;font-weight:600;box-shadow:0 4px 10px #1f1b3d1a;transition:.15s;font-size:.95rem}.ct.sel{background:var(--ink);color:#fff;transform:scale(.96)}
+.cmiss{text-align:center;font-size:.9rem;opacity:.8}.gctl{display:flex;gap:10px;justify-content:center;margin-top:12px;flex-wrap:wrap}.gctl button:not(.big){padding:10px 18px;border-radius:24px;background:#fff;box-shadow:0 4px 10px #1f1b3d1a}
+.wg{display:grid;gap:6px;justify-content:center}.wr{display:flex;gap:6px;justify-content:center}
+.wt{width:clamp(44px,12vw,56px);height:clamp(44px,12vw,56px);display:grid;place-items:center;font:400 1.6rem 'Secular One',sans-serif;border:2px solid #1f1b3d30;border-radius:10px;background:#fff}
+.wt.g,.kk.g{background:var(--mint);color:#fff;border-color:transparent}.wt.y,.kk.y{background:var(--sun);color:#fff;border-color:transparent}.wt.n,.kk.n{background:#8d8aa5;color:#fff;border-color:transparent;position:static}
+.kb{margin-top:10px;display:grid;gap:6px;direction:ltr}.kb div{display:flex;gap:4px;justify-content:center}
+.kk{min-width:clamp(24px,7.2vw,38px);height:44px;padding:0 3px;border-radius:9px;background:#fff;box-shadow:0 2px 6px #1f1b3d1f;font-weight:600}.kk.wide{min-width:clamp(40px,10vw,54px);font-size:1rem}
+.sq{background:#fff;border-radius:20px;padding:18px 20px;box-shadow:0 8px 22px #1f1b3d22;text-align:center;margin-bottom:12px}.sq p{font:400 clamp(1.1rem,2.6vw,1.5rem)/1.6 'Secular One',sans-serif;margin-top:6px}.sq small{opacity:.6}.sq.orig{background:#fff7d6}
+/* stats, charades, recommendations, likes */
+.gs{margin-top:14px;background:#ffffffb0;border-radius:16px;padding:12px 14px}.gs h4{font-size:1rem;margin-bottom:6px}
+.gsr{display:grid;grid-template-columns:96px 1fr 34px;gap:8px;align-items:center;font-size:.88rem;padding:2px 0}.gsr i{display:block;height:10px;border-radius:6px;background:linear-gradient(90deg,var(--sky),var(--mint));width:var(--w);min-width:3px}.gsr b{text-align:left}.gsr.me{font-weight:700;background:#ffe06655;border-radius:8px}
+.chw{text-align:center;position:relative}.chc{display:inline-block;background:var(--ink);color:#fff;border-radius:16px;padding:2px 14px;font-size:.9rem;margin-bottom:8px}.ch{max-width:100%;max-height:38svh;border-radius:16px;box-shadow:0 10px 26px #1f1b3d33;display:block;margin:0 auto}
+.mask{text-align:center;font-size:1.6rem;margin:10px 0;direction:rtl}.ml{display:inline-block;width:.8em;border-bottom:3px solid var(--ink);margin:0 .1em;height:1em}.mg{display:inline-block;width:1.3em}.mp{margin:0 .1em}
+.sq p{unicode-bidi:plaintext}
+.recS{--bg0:#fff7e0;--b1:#ffd36e;--b2:#ffb3c7}
+.rc{display:flex;gap:22px;align-items:center;justify-content:center;flex-wrap:wrap;max-width:760px;margin:0 auto;background:#ffffffb8;border-radius:26px;padding:22px;box-shadow:0 14px 34px #1f1b3d22}
+.rc img{width:min(220px,100%);max-height:300px;object-fit:cover;border-radius:16px;box-shadow:-8px 8px 0 var(--sun)}.rb{flex:1 1 260px}.rb h3{font-size:clamp(1.6rem,3.4vw,2.4rem);line-height:1.2}
+.rcat{display:inline-block;background:var(--ink);color:#fff;border-radius:16px;padding:2px 14px;font-size:.9rem;margin-bottom:6px}.rby{opacity:.75}.rwhy{margin:10px 0;font-size:1.05rem}.rwh{font-weight:500}
+.zm.lb{touch-action:manipulation}.lbx{position:absolute;top:16px;left:16px;width:42px;height:42px;border-radius:50%;background:#ffffff30;color:#fff;font-size:1.2rem;z-index:3}
+.lbh{position:absolute;inset:18px 0 auto;text-align:center;color:#fff;font-size:.9rem;opacity:.85;transition:opacity 1s;pointer-events:none;text-shadow:0 2px 6px #000}
+.lk{position:absolute;pointer-events:none;z-index:4;animation:lkf .95s ease-out forwards;transform:translate(-50%,-50%)}
+@keyframes lkf{0%{transform:translate(-50%,-50%) scale(.3);opacity:0}15%{transform:translate(-50%,-50%) scale(1.25);opacity:1}100%{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) rotate(var(--rot)) scale(.9);opacity:0}}
+.lyr{text-align:start}.lyr .ln{display:block;unicode-bidi:plaintext;text-align:start;font-size:1.02rem;line-height:1.75}.lyr small{display:block;opacity:.6;margin-bottom:4px}
+.vin{display:block;width:100%;min-height:150px;margin:12px 0 4px;padding:12px 14px;border:2px solid #1f1b3d22;border-radius:16px;font:inherit;background:#fff;color:var(--ink);resize:vertical;unicode-bidi:plaintext;text-align:start}
+.vscore{display:flex;align-items:baseline;justify-content:center;gap:8px;margin:6px 0}.vscore b{font:400 3.2rem/1 'Secular One',sans-serif;color:var(--coral)}.vscore span{font-weight:500}
+.vh2{text-align:center;margin-bottom:6px}.vh2 p{margin:2px 0}
+.vh{background:#27b59a33;border-radius:5px;padding:0 2px}.vm{background:#ff5d7340;border-radius:5px;padding:0 2px}.lyr.mine{background:#ffffffc8;opacity:.9}
+.nonoS .hd{font-size:1.5rem;margin-bottom:2px}.nonoS .hd::after{height:4px;margin-top:2px}.nonoS .gh{font-size:.82rem;margin-top:6px}
+/* language, translator, board, suggestions */
+.pill{background:#1f1b3d0f;padding:3px 12px;border-radius:20px;font-size:.82rem;font-weight:600;transition:.2s}@media(hover:hover){.pill:hover{background:var(--sun)}}
+.trh{font-size:.8rem;opacity:.75;line-height:1.4}.orig{display:block;opacity:.65;font-weight:400;margin:2px 0 4px}
+.qlang{display:flex;gap:6px;margin:8px 0}.qlang button{padding:4px 14px;border-radius:14px;background:#1f1b3d0f}.qlang button.on{background:var(--ink);color:#fff}
+.wsg{margin-top:12px;border:2px dashed #1f1b3d26;border-radius:14px;padding:8px 10px}.wsh{font-weight:600;font-size:.9rem}.sg{display:flex;gap:6px;align-items:center;padding:4px 0;border-bottom:1px solid #1f1b3d10;font-size:.88rem}.sg span{flex:1}.sg.used{opacity:.4}.sg button{width:28px;height:28px;border-radius:8px;background:#1f1b3d0f}
+.corkS{--bg0:#b98350;--b1:#00000000;--b2:#00000000;background-color:#b98350;background-image:radial-gradient(circle at 25% 20%,#d3a06b 0,transparent 45%),radial-gradient(circle at 80% 85%,#9a6a3c 0,transparent 50%),radial-gradient(#0000001f 1.2px,transparent 1.5px),radial-gradient(#ffffff18 1px,transparent 1.3px);background-size:auto,auto,9px 9px,13px 13px;box-shadow:inset 0 0 0 9px #6b4423,inset 0 0 45px 16px #0006}
+.corkS .hd{color:#fff7e0;text-shadow:0 2px 5px #0008}.corkS .none{color:#fff7e0}
+.cork{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:26px 20px}
+.pnw{position:relative;width:var(--w);transform:rotate(var(--r)) translateY(var(--y));filter:drop-shadow(2px 5px 4px #0007);transition:transform .3s}
+@media(hover:hover){.pnw:hover{transform:scale(1.05) rotate(0);z-index:4}}
+.pn2{position:relative;padding:26px 16px 16px;background-color:var(--bg);background-image:radial-gradient(circle at 15% 20%,#8a5a1c22 0,transparent 35%),radial-gradient(circle at 85% 80%,#8a5a1c2e 0,transparent 40%),repeating-linear-gradient(0deg,#0000000a 0 1px,transparent 1px 7px);color:#3a2a14;font-family:'Gveret Levin','Caveat','Rubik',cursive;font-size:1.2rem;line-height:1.35;min-height:110px}
+.pn2 b{display:block;margin-top:8px;font-weight:400;opacity:.8;font-size:1.05rem}
+.pn2[data-t="0"]{clip-path:polygon(0 3%,5% 0,12% 2%,21% 0,31% 3%,44% 0,57% 2%,69% 0,81% 3%,92% 0,100% 2%,99% 24%,100% 47%,98% 71%,100% 100%,91% 97%,79% 100%,65% 97%,50% 100%,36% 97%,21% 100%,9% 97%,0 100%,2% 72%,0 47%,2% 22%)}
+.pn2[data-t="1"]{clip-path:polygon(0 0,9% 2%,19% 0,30% 3%,42% 0,55% 2%,68% 0,79% 3%,90% 0,100% 2%,98% 20%,100% 42%,97% 66%,100% 88%,99% 100%,88% 98%,76% 100%,60% 97%,47% 100%,33% 98%,18% 100%,7% 97%,0 100%,3% 78%,0 55%,3% 30%)}
+.pn2[data-t="2"]{clip-path:polygon(1% 1%,8% 3%,17% 0,29% 2%,40% 0,53% 3%,66% 0,77% 2%,89% 0,99% 3%,100% 18%,98% 40%,100% 63%,98% 85%,100% 99%,91% 97%,80% 100%,67% 98%,52% 100%,38% 97%,24% 100%,11% 98%,0 99%,2% 80%,0 58%,2% 34%,0 14%)}
+.pin{position:absolute;top:7px;left:50%;width:15px;height:15px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff9,#e0382f 42%,#8a1410);box-shadow:1px 3px 3px #0007;transform:translateX(-50%)}
+/* weekend quiz */
+.wq{max-width:560px;margin:0 auto}.wqh{display:flex;justify-content:space-between;align-items:center;font-weight:500;gap:8px}
+.wqr{background:var(--ink);color:#fff;border-radius:16px;padding:2px 12px;font-size:.85rem}
+.wqd{display:flex;gap:5px;justify-content:center;margin:8px 0 10px;flex-wrap:wrap}.wqd i{width:11px;height:11px;border-radius:50%;background:#1f1b3d26;cursor:pointer;transition:.2s}.wqd i.g{background:var(--mint)}.wqd i.r{background:var(--coral)}.wqd i.cur{outline:2px solid var(--ink);outline-offset:2px}
+.wqc{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;gap:12px;overscroll-behavior-x:contain}.wqc::-webkit-scrollbar{display:none}
+.wqa{flex:0 0 100%;scroll-snap-align:center;background:#fff;border-radius:22px;padding:20px;box-shadow:0 10px 26px #1f1b3d1f;min-height:290px;display:flex;flex-direction:column;box-sizing:border-box}.wqa small{opacity:.55}
+.wqq{font:400 clamp(1.25rem,3vw,1.7rem)/1.5 'Secular One','Rubik',sans-serif;margin:10px 0;flex:1;unicode-bidi:plaintext;text-align:start}
+.wqb{margin-top:auto;text-align:center}.wqans{background:#fff7d6;border-radius:14px;padding:8px 14px;margin-bottom:12px}.wqans p{font-weight:600;font-size:1.2rem;unicode-bidi:plaintext}
+.wqj{display:flex;gap:10px;justify-content:center}.wqj button{padding:10px 22px;border-radius:24px;background:#1f1b3d0f;font-weight:600;transition:.2s}.wqj button.g.on{background:var(--mint);color:#fff}.wqj button.r.on{background:var(--coral);color:#fff}
+.wqn{display:flex;justify-content:space-between;margin-top:12px}.wqn button{padding:8px 16px;border-radius:20px;background:#fff;box-shadow:0 4px 10px #1f1b3d1a}
+.wr{text-align:center}.wring{width:170px;height:170px;border-radius:50%;margin:10px auto;display:grid;place-content:center;background:conic-gradient(var(--mint) var(--p),#1f1b3d14 0);position:relative;animation:pop .9s cubic-bezier(.2,1.4,.4,1) both}
+.wring::before{content:"";position:absolute;inset:14px;border-radius:50%;background:#fff}.wring b,.wring span{position:relative}.wring b{font:400 3.4rem/1 'Secular One',sans-serif}.wr h3{font-size:1.8rem}
+/* modal / toast */
+#md{position:fixed;inset:0;z-index:70;background:#1f1b3d99;backdrop-filter:blur(4px);display:none;place-items:center;padding:18px}#md.show{display:grid}
+#md .box{background:#fff;border-radius:24px;padding:24px;width:min(520px,100%);max-height:92dvh;overflow:auto;box-shadow:0 24px 60px #0006}
+#md h3{font-size:1.6rem}#md label{display:block;margin-top:12px;font-size:.88rem;font-weight:500}
+#md input,#md textarea{width:100%;font:inherit;padding:10px 14px;border:2px solid #1f1b3d1f;border-radius:12px;margin-top:4px;background:#fff;color:var(--ink)}
+#md select{width:100%;font:inherit;padding:10px 14px;border:2px solid #1f1b3d1f;border-radius:12px;margin-top:4px;background:#fff;color:var(--ink)}
+#ed details{border-radius:10px}#ed summary{cursor:pointer;font-size:.82rem;padding:7px 10px;border-radius:10px;background:#ffffffa0;list-style:none}#ed .dd{display:grid;gap:5px;margin-top:5px}
+#md textarea{min-height:110px;resize:vertical}#md textarea.big{min-height:200px}
+#md .row{display:flex;gap:10px;justify-content:flex-end;margin-top:16px;align-items:center}
+.rv{border:2px solid #1f1b3d14;border-radius:16px;padding:14px;margin-top:14px}.rv img{max-width:100%;max-height:160px;border-radius:10px;display:block;margin-bottom:8px}
+.rv h4{font-size:1.2rem}.rv .rt{max-height:120px;overflow:auto;font-size:.9rem;white-space:pre-wrap;opacity:.85;margin-top:4px}
+.big{background:var(--ink);color:#fff;padding:10px 28px;border-radius:26px;font-weight:600;transition:.2s}.big:disabled{opacity:.5}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:11px 22px;border-radius:22px;z-index:80;max-width:90vw;text-align:center}
+#err{position:fixed;inset:0;z-index:90;background:var(--bg);display:none;place-items:center;text-align:center;padding:24px}#err.show{display:grid}
+#err h2{font-size:2.2rem}#err .big{margin-top:18px}
+@keyframes peek{0%,100%{transform:scale(.88) translateX(0);opacity:.5}50%{transform:scale(.9) translateX(var(--nx,0));opacity:.85}}
+.ph{cursor:zoom-in}
+.zm.lb{background:transparent;cursor:zoom-out;transition:top .5s cubic-bezier(.3,.9,.3,1),left .5s cubic-bezier(.3,.9,.3,1),width .5s cubic-bezier(.3,.9,.3,1),height .5s cubic-bezier(.3,.9,.3,1),border-radius .5s,background .5s}
+.zm.lb.full{background:#0c0a1de8}.lb img{width:100%;height:100%;object-fit:contain;display:block}.lbc{position:absolute;inset:auto 0 22px;text-align:center;color:#fff;font-size:1.1rem;text-shadow:0 2px 8px #000}
+.qh{font-size:.88rem;opacity:.75;margin:8px 0}.qr{display:flex;align-items:center;gap:10px;padding:10px 12px;border:2px solid #1f1b3d14;border-radius:14px;margin-top:8px}
+.qn{width:24px;height:24px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font-size:.8rem;flex:none}.qr b{flex:1;font-weight:500}.qr em{font-style:normal;background:var(--sun);border-radius:10px;padding:0 10px;font-size:.78rem}
+.qb{display:flex;gap:4px}.qb button{width:30px;height:30px;border-radius:8px;background:#1f1b3d0f}.qb button:disabled{opacity:.3}
+@media(max-width:860px){
+ .art img{width:auto;height:auto;max-width:100%;max-height:calc(var(--ih,40)*1svh);object-fit:contain;justify-self:center;transform:none;box-shadow:-8px 8px 0 var(--coral),0 14px 30px #1f1b3d33}
+ .el{flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;scroll-snap-type:x mandatory;gap:12px;padding:8px 12% 16px;scroll-padding:0 12%;scrollbar-width:none;overscroll-behavior-x:contain}.el::-webkit-scrollbar{display:none}
+ .el figure{flex:0 0 100%;max-width:none;scroll-snap-align:center;opacity:.55;transform:scale(.88);transition:transform .4s,opacity .4s}
+ .el figure.cur,.el figure:only-child{opacity:1;transform:none;animation:none}
+ .el figure:not(.cur):not(:only-child){animation:peek 2.2s ease-in-out infinite}
+ .ph{width:calc(50% - 12px)}.ph img{max-height:24svh}.el img{max-height:46svh}
+ .dots{text-align:center}.dots small{display:block;opacity:.65;font-size:.8rem}.dots div{display:flex;gap:8px;justify-content:center;margin-top:6px}
+ .dots b{width:8px;height:8px;border-radius:50%;background:#1f1b3d33;transition:.25s}.dots b.on{background:var(--coral);transform:scale(1.4)}
+ #sb{transform:translateX(100%);width:min(80vw,300px)}#sb.open{transform:none;box-shadow:-10px 0 30px #0003}
+ .sc{padding-left:clamp(12px,4vw,24px);padding-right:clamp(12px,4vw,24px)}
+ #menu{display:grid}.sub{font-size:.72rem;line-height:1.2}#tb{padding:0 10px}#date{font-size:.75rem;padding:3px 10px}
+ #shade.on{display:block;position:fixed;inset:var(--tb) 0 0;background:#0004;z-index:15}
+ .art.im .wrap{grid-template-columns:1fr}.q,.cfc{width:min(var(--w),94%)}.fab{left:10px;bottom:10px;padding:6px 14px;font-size:.8rem}
+}
+html[dir=ltr] #sb{right:auto;left:0;border-left:0;border-right:1px solid #ffffff80}
+html[dir=ltr] .sc{padding:calc(var(--tb) + 12px) clamp(14px,4vw,48px) 62px calc(clamp(14px,4vw,48px) + var(--sb))}
+html[dir=ltr] .x{left:auto;right:calc(-8px + 34px*var(--k,0))}
+html[dir=ltr] .sx,html[dir=ltr] .sxa{left:auto;right:calc(16px + 36px*var(--k,0))}
+html[dir=ltr] .fab{left:auto;right:16px}
+html[dir=ltr] .zx,html[dir=ltr] .lbx{left:auto;right:16px}
+html[dir=ltr] #nav a.k{padding-right:12px;padding-left:22px}
+html[dir=ltr] #ed button,html[dir=ltr] .gsr b{text-align:left}
+html[dir=ltr] .gsr b{text-align:right}
+@media(hover:hover){html[dir=ltr] #nav a:hover:not(.on){transform:translateX(3px)}}
+@media(max-width:860px){html[dir=ltr] #sb{transform:translateX(-100%)}html[dir=ltr] #sb.open{transform:none;box-shadow:10px 0 30px #0003}html[dir=ltr] .sc{padding-left:clamp(12px,4vw,24px);padding-right:clamp(12px,4vw,24px)}html[dir=ltr] .fab{right:10px;left:auto}}
+/* אנימציות הוספה */
+@keyframes fxNote{0%{translate:0 -70px;scale:1.25;opacity:0}55%{translate:0 6px;scale:.97;opacity:1}100%{translate:0 0;scale:1;opacity:1}}
+@keyframes fxPin{0%,55%{scale:3;opacity:0;translate:0 -14px}62%{opacity:1}80%{scale:.8;translate:0 2px}100%{scale:1;opacity:1;translate:0 0}}
+.fx-pnw{animation:fxNote .75s cubic-bezier(.2,.8,.3,1) .3s both}
+.fx-pnw .pin{animation:fxPin 1.1s ease-out .3s both}
+@keyframes fxQ{0%{scale:1.35;opacity:0;translate:0 -26px;filter:blur(4px)}45%{scale:.93;opacity:1;translate:0 4px;filter:none}65%{scale:1.04}82%{scale:.99}100%{scale:1;translate:0 0}}
+@keyframes fxSwipe{0%{background-position:150% 0}100%{background-position:-50% 0}}
+.fx-q{animation:fxQ .85s cubic-bezier(.2,.8,.3,1) .3s both}
+.fx-q::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(105deg,transparent 35%,#ffffffaa 50%,transparent 65%) 0 0/250% 100%;animation:fxSwipe .9s ease-out 1.1s both}
+@keyframes fxShy{0%{translate:110px 0;opacity:0}30%{translate:34px 0;opacity:1}48%{translate:46px 0}70%{translate:-8px 0;scale:1.03}85%{translate:3px 0}100%{translate:0 0;scale:1}}
+@keyframes fxBlush{0%,40%{box-shadow:0 8px 22px #0004}65%{box-shadow:0 0 0 3px #ff7aa8aa,0 0 34px #ff7aa8aa}100%{box-shadow:0 8px 22px #0004}}
+.fx-cfc{animation:fxShy 1.5s ease-in-out .3s both,fxBlush 1.9s ease-out .3s both}
+@keyframes fxPh{0%{filter:brightness(4) saturate(.2);scale:1.12;opacity:0}20%{filter:brightness(2.4);opacity:1}100%{filter:none;scale:1;opacity:1}}
+.fx-ph{animation:fxPh .9s ease-out .35s both}
+@keyframes fxFlash{0%{opacity:0}12%{opacity:.95}100%{opacity:0}}
+.camflash{position:fixed;inset:0;z-index:99;background:radial-gradient(circle at 50% 45%,#fff,#fffc 60%,#fff9);pointer-events:none;animation:fxFlash .9s ease-out .35s both}
+@keyframes fxRc{0%{translate:0 -150px;scale:1.2;opacity:0}35%{translate:0 -6px;opacity:1}55%{scale:.9;translate:0 8px}75%{scale:1.03}100%{scale:1;translate:0 0;opacity:1}}
+@keyframes fxBox{0%{scale:0;opacity:0}25%{scale:1.1;opacity:1}40%,50%{rotate:-6deg}45%,55%{rotate:6deg}70%{scale:1;opacity:1}100%{scale:.6;opacity:0;translate:0 20px}}
+.fx-rc{animation:fxRc 1.1s cubic-bezier(.3,.7,.3,1) .3s both}
+.rc{position:relative}.bxo{position:absolute;bottom:-18px;left:50%;margin-left:-28px;font-size:3.4rem;line-height:1;pointer-events:none;animation:fxBox 1.9s ease-in-out .3s both}
+@media(prefers-reduced-motion:reduce){*,.scr::before,.scr::after{animation:none!important;transition:none!important}.bc{opacity:1}}
+</style>
+</head>
+<body>
+<header id="tb">
+  <div class="r"><button id="menu" class="ib" aria-label="תפריט">☰</button><span class="sub">על כתבי נשרים</span></div>
+  <h1>הקיבוצון</h1>
+  <div class="l"><button id="lang" class="pill" title="Language / שפה"></button><span id="date"></span></div>
+</header>
+<nav id="sb"><div id="nav"></div><div id="ed"></div></nav>
+<div id="shade"></div>
+<main id="paper"></main>
+<div id="md"><div class="box"><h3 id="mt"></h3><div id="mf"></div><div class="row"><button id="mc">ביטול</button><button class="big" id="ms">שמירה</button></div></div></div>
+<div id="err"><div><h2>הקיבוצון</h2><p>לא הצלחנו לטעון את העיתון. בדקו חיבור לאינטרנט ונסו שוב.</p><button class="big" id="retry">ניסיון חוזר</button></div></div>
+
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const E=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const t0=new Date(),today=new Date(t0.getFullYear(),t0.getMonth(),t0.getDate());
+const pad=n=>String(n).padStart(2,'0');
+const isoD=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const D=s=>{const m=String(s).match(/^(\d{4})-(\d{2})-(\d{2})/);return m?new Date(+m[1],m[2]-1,+m[3]):null};
+const fmt=d=>`${pad(d.getDate())}/${pad(d.getMonth()+1)}/${d.getFullYear()}`;
+const sod=d=>{const x=new Date(d);return new Date(x.getFullYear(),x.getMonth(),x.getDate())};
+const ZOD={טלה:'♈',שור:'♉',תאומים:'♊',סרטן:'♋',אריה:'♌',בתולה:'♍',מאזניים:'♎',עקרב:'♏',קשת:'♐',גדי:'♑',דלי:'♒',דגים:'♓'};
+const seed=n=>{let s=n*9301+49297;return()=>{s=(s*9301+49297)%233280;return s/233280}};
+const dev=(()=>{try{let d=localStorage.getItem('dev');if(!d){d=(crypto.randomUUID?crypto.randomUUID():String(Math.random()).slice(2)+Date.now());localStorage.setItem('dev',d)}return d}catch{return 'x'+Math.random()}})();
+const EN=document.documentElement.lang==='en',LANG=EN?'en':'he';
+const L=(i,f)=>EN&&i.en&&i.en[f]?i.en[f]:i[f];   // תוכן מתורגם (אם יש), אחרת המקור בעברית
+const TRT=new Set(['quote','confession','pic','event','birthday','article','rec','note','poll','horoscope']);   // סוגי תוכן שאפשר לתרגם
+let items=[],pw=sessionStorage.getItem('pw')||'',tpw=sessionStorage.getItem('tpw')||'',editor=false,translator=false,activeId=null;
+$('#date').textContent=today.toLocaleDateString(EN?'en-US':'he-IL',{month:'long',year:'numeric'});
+$('#lang').textContent=EN?'עברית':'English';$('#lang').onclick=()=>{try{localStorage.setItem('lang',EN?'he':'en')}catch{}location.reload()};
+
+/* ---------- מצב הדגמה מקומי (Alt+Shift+D): שרת מדומה בתוך הדפדפן, בלי Netlify ---------- */
+let demo=false;const DEMO={items:[],imgs:{},votes:{},stats:{},n:0};
+const QUEUE_T=['wordle','song','charades','rec','verse','conn','weekend'],EDITOR_T=['horoscope','birthday','poll','conn','wordle','song','charades','verse','weekend'],GAME_L=['conn','wordle','song','charades','verse','weekend'];
+const byOrdD=(a,b)=>(a.ord??0)-(b.ord??0)||a.created.localeCompare(b.created);
+async function demoApi(path,opt={}){
+  const m=(opt.method||'GET').toUpperCase(),b=opt.body?JSON.parse(opt.body):{},p=path.split('/'),ed=!!pw,I=DEMO.items;
+  const need=(c,msg)=>{if(!c)throw new Error(msg)};
+  if(m==='GET'&&p[0]==='data'){let it=ed?[...I]:I.filter(i=>i.status!=='pending'&&i.type!=='wqs');
+    if(!ed){const key=i=>i.type+':'+(i.lang||'he'),firsts=new Set();[...new Set(it.filter(i=>QUEUE_T.includes(i.type)).map(key))].forEach(k=>firsts.add(it.filter(i=>QUEUE_T.includes(i.type)&&key(i)===k).sort(byOrdD)[0]));it=it.filter(i=>!QUEUE_T.includes(i.type)||firsts.has(i))}
+    it=it.map(i=>{if(i.type!=='poll')return i;const v=DEMO.votes[i.id]||[];return{...i,counts:i.options.map((_,k)=>v.filter(x=>x.o===k).length),names:i.anon?null:i.options.map((_,k)=>v.filter(x=>x.o===k).map(x=>x.n)),voted:v.some(x=>x.d===dev)}});
+    return{items:JSON.parse(JSON.stringify(it))}}
+  if(m==='POST'&&p[0].startsWith('auth'))return{ok:true};
+  if(m==='GET'&&p[0]==='stats')return{c:(DEMO.stats[p[1]]||{c:{}}).c};
+  if(m==='POST'&&p[0]==='game'){const st=DEMO.stats[p[1]]||(DEMO.stats[p[1]]={c:{},d:[]});if(!st.d.includes(dev)){st.c[b.k]=(st.c[b.k]||0)+1;st.d.push(dev)}return{c:st.c}}
+  if(m==='POST'&&p[0]==='vote'){const poll=I.find(i=>i.id===p[1]);need(poll,'הסקר לא נמצא');const v=DEMO.votes[poll.id]||(DEMO.votes[poll.id]=[]);
+    need(poll.anon||(b.name||'').trim(),'נא להזין שם');need(!v.some(x=>x.d===dev),'כבר הצבעתם בסקר הזה');v.push({o:b.opt,n:poll.anon?'':b.name,d:dev});return{ok:true}}
+  if(m==='POST'&&p[0]==='approve'){const it=I.find(i=>i.id===p[1]);need(it,'לא נמצא');it.status='approved';it.end=b.end;return{ok:true}}
+  if(m==='POST'&&p[0]==='reorder'){b.ids.forEach((id,k)=>{const it=I.find(i=>i.id===id);if(it)it.ord=k});return{ok:true}}
+  if(m==='PUT'&&p[0]==='translate'){const it=I.find(i=>i.id===p[1]);need(it,'הפריט לא נמצא');const src=b.en||{},en={};
+    const FIELDS={quote:['name','text'],confession:['text'],pic:['caption'],event:['name'],birthday:['name'],article:['title','text'],rec:['name','by','where','why','from'],note:['text','name']};
+    if(FIELDS[it.type])FIELDS[it.type].forEach(f=>{if((src[f]||'').trim())en[f]=src[f].trim()});
+    else if(it.type==='poll'){if(src.question)en.question=src.question;if((src.options||[]).some(Boolean))en.options=src.options}
+    else if(it.type==='horoscope'){if((src.signs||[]).some(x=>x.n||x.t))en.signs=src.signs}
+    if(Object.keys(en).length)it.en=en;else delete it.en;return{ok:true}}
+  if(m==='DELETE'){const k=I.findIndex(i=>i.id===p[1]);if(k>=0)I.splice(k,1);return{ok:true}}
+  if(p[0]==='items'&&(m==='POST'||m==='PUT')){
+    let it;if(m==='POST'){const t=b.type;it={id:'d'+(++DEMO.n),type:t,created:new Date().toISOString()}}
+    else{it=I.find(i=>i.id===p[1]);need(it,'הפריט לא נמצא')}
+    for(const k of Object.keys(b)){if(['type','image','w','h','pw'].includes(k))continue;it[k]=b[k]}
+    if(b.image){DEMO.imgs[it.id]=b.image;it.img=true;it.w=b.w;it.h=b.h}
+    if(m==='POST'){const t=it.type;if(t==='article')it.status='pending';
+      if(GAME_L.includes(t)||t==='wqs')it.lang=b.lang==='en'?'en':'he';
+      if(t==='note'){const d=new Date(today);d.setDate(d.getDate()+(+b.days||4));it.until=isoD(d)}
+      if(['horoscope','poll'].includes(t))for(let k=I.length-1;k>=0;k--)if(I[k].type===t)I.splice(k,1);
+      if(QUEUE_T.includes(t)){if(t==='rec')need(I.filter(i=>i.type==='rec').length<7,'תור ההמלצות מלא: אפשר עד 7 המלצות (היום ו-6 ימים קדימה). נסו שוב מחר');it.ord=Math.max(-1,...I.filter(i=>i.type===t&&(i.lang||'he')===(it.lang||'he')).map(i=>i.ord??0))+1}
+      I.push(it)}else it.upd=Date.now();
+    return{ok:true,id:it.id}}
+  throw new Error('לא נמצא');
+}
+function mkImg(c1,c2,emo,w=800,h=600){const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d'),g=x.createLinearGradient(0,0,w,h);g.addColorStop(0,c1);g.addColorStop(1,c2);
+  x.fillStyle=g;x.fillRect(0,0,w,h);x.font=`${Math.min(w,h)*.5}px sans-serif`;x.textAlign='center';x.textBaseline='middle';x.fillText(emo,w/2,h/2);return c.toDataURL('image/jpeg',.8)}
+function demoSeed(){
+  const I=DEMO.items,now=new Date().toISOString(),dd=n=>isoD(new Date(today.getTime()+n*864e5));
+  const add=o=>{const id='d'+(++DEMO.n),it={id,created:now,...o};if(o.image){DEMO.imgs[id]=o.image;it.img=true;delete it.image}I.push(it);return it};
+  add({type:'article',status:'approved',end:dd(10),title:'ברוכים הבאים להדגמה',text:'זו כתבה לדוגמה במצב הדגמה מקומי. כל מה שאתם מוסיפים כאן נשמר רק בדפדפן ונעלם ברענון.\n\nאפשר להיכנס כעורכים עם כל סיסמה, ולנסות להוסיף, לערוך ולמחוק כל דבר.',image:mkImg('#ffb400','#ff5d73','📰'),w:800,h:600});
+  add({type:'article',status:'pending',title:'כתבה שממתינה לאישור',text:'כתבה לדוגמה שמחכה לאישור עורך.'});
+  [['דני','ילדים הם עורכי דין קטנים'],['סבתא רחל','בימים שלנו לא היה וייז, אבל תמיד הגענו'],['נועה','אם אני אהיה ראש הקיבוץ יהיה גלידה בכל צהריים']].forEach(([name,text])=>add({type:'quote',name,text}));
+  ['אני מציג את עצמי כבן קיבוץ גם אחרי עשרים שנה בעיר','הפח הממוחזר של השכן שלי מסודר על ידי'].forEach(text=>add({type:'confession',text}));
+  [['#4aa8ff','#27b59a','🏖️','חוף'],['#7a5cff','#ff5d9e','🌅','שקיעה'],['#27b59a','#ffe066','🌻','גינה'],['#ff5d73','#ffb400','🎈','חגיגה']].forEach(([a,b,e,caption])=>add({type:'pic',caption,image:mkImg(a,b,e),w:800,h:600}));
+  add({type:'event',name:'ערב שירה בציבור',date:dd(3),image:mkImg('#312a63','#ff5d73','🎤',600,800),w:600,h:800});
+  add({type:'event',name:'יריד אפייה',date:dd(20),image:mkImg('#ffb400','#27b59a','🥐',600,800),w:600,h:800});
+  [['דנה',5],['גיל',25]].forEach(([name,d])=>add({type:'birthday',name,date:`1990-${pad(today.getMonth()+1)}-${pad(d)}`,image:mkImg('#ff5d9e','#ffe066','🎂',400,400),w:400,h:400}));
+  add({type:'poll',question:'מה עושים בשישי?',options:['מנגל','פיקניק','נח בבית'],anon:false});
+  add({type:'horoscope',signs:[{n:'טלה',t:'שבוע של אנרגיה גבוהה.'},{n:'שור',t:'הארוחה של שישי תפתיע אתכם.'},{n:'תאומים',t:'מישהו ירצה את הדעה שלכם.'},{n:'סרטן',t:'געגוע קטן יוביל לשיחה גדולה.'}]});
+  add({type:'conn',ord:0,groups:[{t:'ים',w:['גל','חול','צדף','סירה']},{t:'פירות',w:['תפוח','אגס','דובדבן','שזיף']},{t:'צבעים',w:['אדום','כחול','ירוק','צהוב']},{t:'כלי נגינה',w:['גיטרה','חליל','תוף','כינור']}]});
+  ['ספרים','מחשבה','כלבים'].forEach((word,k)=>add({type:'wordle',word,strict:true,ord:k}));
+  add({type:'song',ord:0,songs:[{name:'ירושלים של זהב',artist:'נעמי שמר',orig:'אֲוִיר הָרִים צָלוּל כַּיַּיִן',tr:'Mountain air, clear as wine'}]});
+  add({type:'song',ord:1,songs:[{name:'הללויה',artist:'שלמה גרוניך',orig:'הללויה',tr:'Hallelujah'}]});
+  add({type:'charades',ord:0,answer:'מלך האריות',cat:'סרט',image:mkImg('#ffb400','#ff5d73','🦁👑',800,600),w:800,h:600});
+  add({type:'charades',ord:1,answer:'שמש בעיניים',cat:'שיר',image:mkImg('#4aa8ff','#ffe066','☀️👀',800,600),w:800,h:600});
+  add({type:'weekend',ord:0,title:'חידון לדוגמה',questions:[['מהי בירת איטליה?','רומא'],['כמה צלעות יש למשושה?','6'],['איזה כוכב לכת ידוע בטבעותיו?','שבתאי'],['מי כתב את "הנסיך הקטן"?','אנטואן דה סנט-אכזופרי'],['מהי היבשת הגדולה בעולם?','אסיה'],['כמה ימים יש בשנה מעוברת?','366'],['איזו מתכת נוזלית בטמפרטורת החדר?','כספית'],['מהי השפה הרשמית של ברזיל?','פורטוגזית'],['באיזו עיר נמצא מגדל אייפל?','פריז'],['כמה שחקנים בקבוצת כדורסל נמצאים על המגרש?','5'],['באיזה חג אוכלים מצות?','פסח'],['מהו בעל החיים הגבוה ביותר?','ג׳ירפה'],['מהו הים הנמוך בעולם?','ים המלח'],['כמה אותיות יש באלף-בית העברי?','22'],['מי צייר את "הלילה הכוכבים"?','ון גוך'],['איזה גז אנחנו נושמים כדי לחיות?','חמצן'],['באיזו מדינה הומצאה הפיצה?','איטליה'],['מהו הכוכב הקרוב ביותר לכדור הארץ?','השמש'],['כמה שעות יש ביממה?','24'],['מהו הנהר הארוך בישראל?','הירדן']].map(([q,a])=>({q,a}))});
+  add({type:'wordle',lang:'en',ord:0,word:'crane',strict:false});add({type:'wordle',lang:'en',ord:1,word:'night',strict:false});
+  add({type:'song',lang:'en',ord:0,songs:[{name:'Yesterday',artist:'The Beatles',orig:'Yesterday, all my troubles seemed so far away',tr:'A song about a past that felt much simpler'}]});
+  add({type:'charades',lang:'en',ord:0,answer:'Titanic',cat:'סרט',image:mkImg('#4aa8ff','#27b59a','🚢🧊',800,600),w:800,h:600});
+  add({type:'verse',lang:'en',ord:0,name:'Sample Song',artist:'Sample Artist',chorus:'La la la, sing along\nLa la la, all day long',verse:'Morning light is on the sea\nWaves are singing back to me'});
+  add({type:'conn',lang:'en',ord:0,groups:[{t:'Sea',w:['wave','sand','shell','boat']},{t:'Fruit',w:['apple','pear','plum','cherry']},{t:'Colors',w:['red','blue','green','yellow']},{t:'Instruments',w:['guitar','flute','drum','violin']}]});
+  add({type:'weekend',lang:'en',ord:0,title:'Sample quiz',questions:[['What is the capital of France?','Paris'],['How many sides does a hexagon have?','6'],['Which planet has famous rings?','Saturn'],['Who wrote "The Little Prince"?','Antoine de Saint-Exupery'],['What is the largest continent?','Asia'],['How many days in a leap year?','366'],['Which metal is liquid at room temperature?','Mercury'],['What is the official language of Brazil?','Portuguese'],['Where is the Eiffel Tower?','Paris'],['How many players per team are on court in basketball?','5'],['Which holiday features matzah?','Passover'],['What is the tallest animal?','Giraffe'],['What is the lowest sea on Earth?','The Dead Sea'],['How many letters are in the Hebrew alphabet?','22'],['Who painted "The Starry Night"?','Van Gogh'],['Which gas do we breathe to live?','Oxygen'],['Which country invented pizza?','Italy'],['Which star is closest to Earth?','The Sun'],['How many hours are in a day?','24'],['What is the longest river in the world?','The Nile']].map(([q,a])=>({q,a}))});
+  add({type:'note',text:'מכונת כביסה למסירה בחינם',name:'דנה',days:4,until:dd(3)});add({type:'note',text:'מחפשים שותפים לטיול בשישי',days:4,until:dd(2)});add({type:'note',text:'נמצא צרור מפתחות ליד חדר האוכל',days:4,until:dd(1)});
+  add({type:'wqs',lang:'he',q:'מהי בירת יפן?',a:'טוקיו',from:'רוני'});add({type:'wqs',lang:'en',q:'What is the capital of Japan?',a:'Tokyo'});
+  {const set=(f,en)=>{const it=I.find(f);if(it)it.en=en};
+   set(i=>i.type==='article',{title:'Welcome to the demo',text:'This is a sample article in the local demo mode.\n\nEverything you add here is kept only in the browser.'});
+   set(i=>i.type==='quote'&&i.name==='דני',{name:'Danny',text:'Kids are little lawyers'});
+   set(i=>i.type==='poll',{question:'What are we doing on Friday?',options:['Barbecue','Picnic','Staying home']});
+   set(i=>i.type==='horoscope',{signs:[{n:'Aries',t:'A week of high energy.'},{n:'Taurus',t:'Friday dinner will surprise you.'},{n:'Gemini',t:'Someone will ask for your opinion.'},{n:'Cancer',t:'A small longing leads to a big conversation.'}]});
+   set(i=>i.type==='event'&&i.name==='ערב שירה בציבור',{name:'Community sing-along'});
+   set(i=>i.type==='note'&&i.name==='דנה',{text:'Washing machine available, free to a good home',name:'Dana'})}
+  add({type:'verse',ord:0,show:true,name:'שיר לדוגמה',artist:'אמן לדוגמה',chorus:'שיר קטן על ים גדול\nגלים באים וגלים הולכים',verse:'בבוקר קם השמש מעל החוף\nהחול עוד קר והים שקט'});
+  [['סרט','המסע של דני','במאי נחמד','סרט משפחתי חם ומצחיק','בסינמטק'],['ספר','הקיבוץ שלי','מחבר/ת','קריאה קלילה לסוף שבוע',''],['מוזיקה','אלבום שקט','אמנית','לערבים רגועים','']].forEach(([cat,name,by,why,where],k)=>add({type:'rec',ord:k,cat,name,by,why,where,from:'מישהו מהקהילה'}));
+}
+const APP_V='2026-12-lang-1';
+addEventListener('keydown',async e=>{if(e.altKey&&e.shiftKey&&e.code==='KeyV'){e.preventDefault();
+  if(demo)return toast('מצב הדגמה · אתר '+APP_V);
+  try{const r=await api('version');toast(`אתר ${APP_V} · שרת ${r.v} · סיסמת עורך מוגדרת: ${r.editor?'כן':'לא'}${r.v!==APP_V?' · הגרסאות לא תואמות, עדכנו את שני הקבצים':''}`)}catch{toast('אתר '+APP_V+' · השרת לא תומך בבדיקה או לא זמין: כנראה api.mjs לא עודכן')}return}
+  if(demo&&e.altKey&&e.shiftKey&&e.code==='KeyT'){e.preventDefault();pw='';editor=false;tpw='demo';translator=true;await refresh();return toast('מצב מתרגם (הדגמה)')}
+  if(!(e.altKey&&e.shiftKey&&e.code==='KeyD'))return;e.preventDefault();
+  if(demo){sessionStorage.removeItem('demo');location.reload();return}
+  try{Object.keys(localStorage).filter(k=>/^g2?_d\d+_/.test(k)).forEach(k=>localStorage.removeItem(k))}catch{}sessionStorage.setItem('demo','1');demo=true;DEMO.items=[];DEMO.n=0;demoSeed();document.title='הקיבוצון (הדגמה)';pw='';editor=false;tpw='';translator=false;
+  toast('מצב הדגמה מקומי: הנתונים לא נשמרים. כניסת עורכים בכל סיסמה. Alt+Shift+D שוב יוצא.');await init()});
+
+/* ---------- שרת ---------- */
+async function api(path,opt={}){
+  if(demo)return demoApi(path,opt);
+  const h={'x-device':dev};if(pw)h['x-editor-password']=pw;if(tpw)h['x-translator-password']=tpw;if(opt.body)h['Content-Type']='application/json';
+  const r=await fetch('/api/'+path,{...opt,headers:h,cache:'no-store'});let j=null;try{j=await r.json()}catch{}
+  if(r.status===401&&pw&&path!=='auth'){pw='';editor=false;sessionStorage.removeItem('pw');try{renderEd();build()}catch{}throw new Error('הסיסמה לא התקבלה בשרת, נכנסתם מחדש כאורחים. היכנסו שוב כעורכים (אם זה חוזר: בדקו ש-EDITOR_PASSWORD מוגדר ב-Netlify)')}
+  if(r.status===401&&tpw&&!pw&&path!=='auth'&&!path.startsWith('auth')){tpw='';translator=false;sessionStorage.removeItem('tpw');try{renderEd();build()}catch{}throw new Error('סיסמת המתרגם לא התקבלה, נכנסתם מחדש כאורחים')}
+  if(!r.ok)throw new Error(j&&j.error||'שגיאה '+r.status);return j;
+}
+const toast=m=>{const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.append(t);setTimeout(()=>t.remove(),4000)};
+let booted=false;const ANIM_T={pic:'ph',quote:'q',confession:'cfc',note:'pnw',rec:'rc'},fresh=new Set();
+async function refresh(sid){const nw=(await api('data')).items,old=new Set(items.map(i=>i.id));
+  if(booted)nw.forEach(i=>{if(!old.has(i.id)&&ANIM_T[i.type])fresh.add(i.id)});
+  items=nw;if(sid)activeId=sid;renderEd();build();playFresh()}
+// אנימציות הוספה: כל סוג תוכן נכנס בדרך משלו
+function playFresh(){if(!fresh.size)return;const rm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  fresh.forEach(id=>{const el=document.querySelector(`[data-nid="${CSS.escape(id)}"]`);if(!el||rm)return;
+    const t=items.find(i=>i.id===id);if(!t)return;el.classList.add('fx-'+ANIM_T[t.type]);
+    if(t.type==='pic'){const f=document.createElement('div');f.className='camflash';document.body.append(f);setTimeout(()=>f.remove(),1400)}
+    if(t.type==='rec'){const b=document.createElement('div');b.className='bxo';b.textContent='📦';el.append(b);setTimeout(()=>b.remove(),2200)}
+    setTimeout(()=>el.classList.remove('fx-'+ANIM_T[t.type]),2600)});
+  fresh.clear()}
+const closeMenu=()=>{$('#sb').classList.remove('open');$('#shade').classList.remove('on')};
+$('#menu').onclick=()=>{$('#sb').classList.toggle('open');$('#shade').classList.toggle('on')};$('#shade').onclick=closeMenu;
+const pending=()=>items.filter(i=>i.type==='article'&&i.status==='pending');
+
+/* ---------- סרגל צד תחתון: הצעת כתבה + עורכים ---------- */
+function renderEd(){
+  const sug=items.filter(i=>i.type==='wqs').length;
+  let h;
+  if(editor)h=`<div class="edh">● מצב עורך</div><button class="main" data-a="article">✍️ כתבה חדשה</button><button data-a="review">📥 כתבות ממתינות (${pending().length})</button><button data-a="sugg">💡 הצעות לסופ"ש שאלות (${sug})</button><details><summary>⚙️ עדכון תוכן</summary><div class="dd"><button data-a="horoscope">🔮 הורוסקופ</button><button data-a="birthday">🎂 יום הולדת</button><button data-a="poll">📊 סקר</button><button data-a="q_conn">🧩 קישורית – תור</button><button data-a="q_wordle">🔤 לינגו – תור</button><button data-a="q_song">🎵 גס דה סונג – תור</button><button data-a="q_charades">🙈 נראהלי – תור</button><button data-a="q_verse">🎼 בית-פזמון – תור</button><button data-a="q_weekend">❓ סופ"ש שאלות – תור</button><button data-a="q_rec">⭐ המלצות – תור</button></div></details><button id="out">יציאה ממצב עורך</button>`;
+  else if(translator)h=`<div class="edh">● מצב מתרגם</div><p class="trh">לחצו על 🌐 ליד כל פריט כדי לתרגם אותו לאנגלית</p><button id="outt">יציאה ממצב מתרגם</button>`;
+  else h=`<button class="main" data-a="article">✍️ הציעו כתבה</button><button data-a="wqs">💡 הציעו שאלה לסופ"ש שאלות</button><button data-a="login">🔒 כניסת עורכים / מתרגמים</button>`;
+  $('#ed').innerHTML=h;
+  $$('#ed [data-a]').forEach(b=>b.onclick=async()=>{closeMenu();const a=b.dataset.a;
+    if(a==='login'&&demo){pw='demo';editor=true;await refresh();toast('מצב עורך (הדגמה): בלי סיסמה. למצב מתרגם: Alt+Shift+T');return}
+    if(a==='sugg')return openForm('weekend');
+    a==='review'?openReview():a.startsWith('q_')?openQueue(a.slice(2)):openForm(a)});
+  const o=$('#out');if(o)o.onclick=()=>{pw='';editor=false;sessionStorage.removeItem('pw');items=items.filter(i=>i.status!=='pending'&&i.type!=='wqs');renderEd();build()};
+  const t=$('#outt');if(t)t.onclick=()=>{tpw='';translator=false;sessionStorage.removeItem('tpw');renderEd();build()};
+}
+
+/* ---------- טפסים ---------- */
+const CATS=['ספר','שיר','סרט','תוכנית','הצגה','ציטוט','מפורסם','מקום','פתגם','מאכל'];
+const RECF={'סרט':[['name','שם הסרט'],['by','במאי/ת (לא חובה)',1],['where','איפה אפשר לצפות (לא חובה)',1]],'סדרה':[['name','שם הסדרה'],['by','יוצר/ת (לא חובה)',1],['where','איפה אפשר לצפות (לא חובה)',1]],'ספר':[['name','שם הספר'],['by','מחבר/ת'],['where','איפה להשיג (לא חובה)',1]],'משחק':[['name','שם המשחק'],['by','מפתח/ת (לא חובה)',1],['where','על מה משחקים (לא חובה)',1]],'פודקאסט':[['name','שם הפודקאסט'],['by','מגיש/ה (לא חובה)',1],['where','איפה להאזין (לא חובה)',1]],'מוזיקה':[['name','שם האלבום / היצירה'],['by','אמן/ית'],['where','איפה להאזין (לא חובה)',1]]};
+const RICON={'סרט':'🎬','סדרה':'📺','ספר':'📖','משחק':'🎲','פודקאסט':'🎧','מוזיקה':'🎵'};
+const recFields=cat=>[{k:'cat',l:'קטגוריה',t:'select',o:Object.keys(RECF).map(c=>[c,c])},...RECF[cat].map(([k,l,o])=>({k,l,max:100,opt:!!o})),{k:'why',l:'למה ממליצים? (חובה)',t:'area',max:600},{k:'from',l:'שם הממליץ/ה (לא חובה)',max:60,opt:1},{k:'image',l:'תמונה / כריכה (לא חובה)',t:'img',opt:1}];
+const FORMS={
+ quote:{t:'הוספת ציטוט',f:[{k:'name',l:'מי אמר?',max:80},{k:'text',l:'הציטוט',t:'area',max:1200}],sid:'quo'},
+ confession:{t:'הוספת וידוי (אנונימי)',f:[{k:'text',l:'הוידוי',t:'area',max:1500}],sid:'cf'},
+ pic:{t:'העלאת תמונה מהשבוע',f:[{k:'image',l:'תמונה',t:'img'},{k:'caption',l:'כיתוב קצר (לא חובה)',max:80,opt:1}],sid:'pics'},
+ event:{t:'הוספת אירוע קרוב',f:[{k:'image',l:'תמונה / הזמנה (חובה)',t:'img'},{k:'name',l:'שם האירוע',max:80},{k:'date',l:'תאריך סיום האירוע',t:'date',min:1}],sid:'ev'},
+ birthday:{t:'הוספת יום הולדת',f:[{k:'image',l:'תמונה',t:'img'},{k:'name',l:'שם',max:80},{k:'date',l:'תאריך לידה',t:'date'}],sid:'bd'},
+ article:{t:'כתבה חדשה – תחכה לאישור עורך',f:[{k:'title',l:'כותרת',max:120},{k:'text',l:'הטקסט',t:'area',big:1,max:12000},{k:'image',l:'תמונה (לא חובה)',t:'img',opt:1},{k:'end',l:'תאריך סיום (עד מתי הכתבה רלוונטית)',t:'date',opt:1,editOnly:1}]},
+ horoscope:{t:'עדכון הורוסקופ (מחליף את הקיים)',f:[{k:'text',l:'לכל מזל: [שם המזל] ומתחתיו הטקסט',t:'area',big:1,max:9000}],sid:'hor',pre:i=>({text:i.signs.map(x=>`[${x.n}]\n${x.t}`).join('\n\n')}),
+  prep:b=>{b.signs=parseSigns(b.text);delete b.text;if(!b.signs.length)throw new Error('לא נמצאו מזלות בפורמט [שם המזל]')}},
+ poll:{t:'סקר חדש (מחליף את הקיים)',f:[{k:'question',l:'השאלה',max:200},{k:'options',l:'אפשרויות – אחת בכל שורה (2 עד 8)',t:'area',max:800},{k:'anon',l:'סוג הסקר',t:'select',o:[['1','אנונימי'],['0','דורש למלא שם בהצבעה']]}],sid:'poll',pre:i=>({options:i.options.join('\n'),anon:i.anon?'1':'0'}),
+  prep:b=>{b.options=b.options.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);if(b.options.length<2)throw new Error('נדרשות לפחות שתי אפשרויות');b.anon=b.anon==='1'}},
+ conn:{t:'קישורית חדשה לתור',q:1,f:[{k:'text',l:'4 שורות, בכל אחת: כותרת הקבוצה: מילה, מילה, מילה, מילה',t:'area',max:1200}],sid:'g_conn',pre:i=>({text:i.groups.map(g=>g.t+': '+g.w.join(', ')).join('\n')}),
+  prep:b=>{const g=b.text.split(/\r?\n/).map(l=>l.trim()).filter(Boolean).map(l=>{const i=l.indexOf(':');return{t:l.slice(0,i).trim(),w:l.slice(i+1).split(/[,،]/).map(x=>x.trim()).filter(Boolean)}});
+    if(g.length!==4||g.some(x=>!x.t||x.w.length!==4))throw new Error('נדרשות 4 שורות, בכל אחת כותרת וארבע מילים');b.groups=g;delete b.text}},
+ wordle:{t:'מילה חדשה ללינגו',q:1,f:[{k:'word',l:'מילה בת 5 אותיות',max:5},{k:'strict',l:'בדיקת מילון בניחושים',t:'select',o:[['1','לאשר רק מילים שנמצאות במילוג (מומלץ)'],['0','לאשר כל צירוף של 5 אותיות']]}],sid:'g_wordle',
+  pre:i=>({strict:i.strict===false?'0':'1'}),prep:b=>{if(!((b.lang==='en')?/^[a-zA-Z]{5}$/:/^[א-ת]{5}$/).test(b.word))throw new Error(b.lang==='en'?'The word must be 5 letters (a-z)':'המילה חייבת להיות בת 5 אותיות בעברית');b.strict=b.strict==='1'}},
+ song:{t:'שיר חדש לגס דה סונג',q:1,f:[{k:'name',l:'שם השיר (אפשר כמה ניסוחים מקובלים, מופרדים ב-|)',max:120},{k:'artist',l:'שם האמן/ית',max:80},{k:'orig',l:'קטע מהשיר (המקור)',t:'area',max:600},{k:'tr',l:'תרגום הקטע',t:'area',max:600}],sid:'g_song',
+  pre:i=>({name:i.songs[0].name,artist:i.songs[0].artist||'',orig:i.songs[0].orig,tr:i.songs[0].tr}),prep:b=>{b.songs=[{name:b.name,artist:b.artist,orig:b.orig,tr:b.tr}];delete b.name;delete b.artist;delete b.orig;delete b.tr}},
+ charades:{t:'משימה חדשה לנראהלי',q:1,f:[{k:'image',l:'תמונה שמרמזת על המילה/הביטוי',t:'img'},{k:'answer',l:'המילה / הביטוי (אפשר כמה ניסוחים מקובלים, מופרדים ב-|)',max:100},{k:'cat',l:'קטגוריה (מוצגת לשחקן)',t:'select',o:CATS.map(c=>[c,c])}],sid:'g_charades'},
+ verse:{t:'שיר חדש לבית-פזמון',q:1,f:[{k:'name',l:'שם השיר',max:120},{k:'artist',l:'שם האמן/ית',max:80},{k:'chorus',l:'מילות הפזמון (מוצג לשחקנים)',t:'area',big:1,max:3000},{k:'verse',l:'מילות הבית הראשון (התשובה)',t:'area',big:1,max:3000}],sid:'g_verse'},
+ rec:{t:'המלצה ליום מיום',q:1,f:[],sid:'g_rec'},
+ login:{t:'כניסת עורכים / מתרגמים',f:[{k:'pw',l:'סיסמה',t:'password'}]}
+};
+FORMS.weekend={t:'חידון חדש לסופ"ש שאלות',q:1,f:[{k:'title',l:'שם החידון (לא חובה)',max:60,opt:1},{k:'text',l:'בדיוק 20 שורות, בכל אחת: שאלה | תשובה',t:'area',big:1,max:9000}],sid:'g_weekend',
+  pre:i=>({text:i.questions.map(x=>x.q+' | '+x.a).join('\n')}),
+  prep:b=>{const qs=b.text.split(/\r?\n/).map(l=>l.trim()).filter(Boolean).map(l=>{const k=l.indexOf('|');return k<0?{q:'',a:''}:{q:l.slice(0,k).trim(),a:l.slice(k+1).trim()}});
+    if(qs.length!==20||qs.some(x=>!x.q||!x.a))throw new Error(`נדרשות בדיוק 20 שורות בפורמט שאלה | תשובה (נמצאו ${qs.length})`);b.questions=qs;delete b.text}};
+const LANGF=()=>({k:'lang',l:'שפת המשחק',t:'select',o:[['he','עברית'],['en','English']]});
+['conn','wordle','song','charades','verse','weekend'].forEach(t=>FORMS[t].f.push(LANGF()));
+FORMS.weekend.f.splice(2,0,{k:'_s',t:'sugg'});
+FORMS.wqs={t:'הצעת שאלה לסופ"ש שאלות',f:[{k:'q',l:'השאלה',t:'area',max:300},{k:'a',l:'התשובה',max:200},{k:'from',l:'השם שלכם (לא חובה)',max:40,opt:1}],sid:'g_weekend',prep:b=>{b.lang=LANG}};
+FORMS.note={t:'פתק חדש ללוח המודעות',f:[{k:'text',l:'מה כותבים בפתק?',t:'area',max:300},{k:'name',l:'השם שלכם (לא חובה)',max:40,opt:1},{k:'days',l:'כמה זמן להשאיר על הלוח?',t:'select',def:4,o:[[1,'יום אחד'],[2,'יומיים'],[3,'3 ימים'],[4,'4 ימים (ברירת מחדל)'],[5,'5 ימים'],[6,'6 ימים'],[7,'שבוע']]}],sid:'board',prep:b=>{b.days=+b.days}};
+let ft='quote';
+function modal(title){$('#mt').textContent=title;$('#ms').style.display='';$('#mc').textContent='ביטול';$('#md').classList.add('show')}
+let editId=null;
+const pv=(F,item,f)=>{if(!item)return '';const o=F.pre?F.pre(item):{};return o[f.k]!==undefined?o[f.k]:(item[f.k]??'')};
+function renderSugg(){
+  const box=$('#wsg');if(!box)return;const lg=($('#f_lang')||{}).value||LANG,sg=items.filter(i=>i.type==='wqs'&&(i.lang||'he')===lg);
+  box.innerHTML=`<div class="wsh">💡 הצעות מהקהל (${sg.length})</div>`+(sg.length?sg.map(x=>`<div class="sg" data-id="${x.id}"><span dir="auto">${E(x.q)} | ${E(x.a)}${x.from?` <small>(${E(x.from)})</small>`:''}</span><button type="button" data-add title="הוספה לחידון">➕</button><button type="button" data-rm title="מחיקה">✕</button></div>`).join(''):'<p class="none">אין הצעות כרגע</p>');
+  box.querySelectorAll('.sg').forEach(r=>{const x=items.find(i=>i.id===r.dataset.id);
+    r.querySelector('[data-add]').onclick=()=>{const t=$('#f_text');t.value=(t.value.trim()?t.value.replace(/\s+$/,'')+'\n':'')+x.q+' | '+x.a;r.classList.add('used')};
+    r.querySelector('[data-rm]').onclick=async()=>{try{await api('items/'+x.id,{method:'DELETE'});items=items.filter(i=>i.id!==x.id);renderEd();renderSugg()}catch(e){toast(e.message)}}});
+}
+let recCat='סרט';
+function openForm(type,item,pre){
+  ft=type;editId=item?item.id:null;
+  if(type==='rec'){recCat=(pre||item||{}).cat||recCat;FORMS.rec.f=recFields(recCat)}
+  const F=FORMS[type],base=pre||item||null;
+  $('#mf').innerHTML=F.f.filter(f=>!f.editOnly||item).map(f=>{const id='f_'+f.k,m=f.max?` maxlength="${f.max}"`:'',v=E(pv(F,base,f));
+    if(f.t==='area')return`<label>${f.l}<textarea id="${id}"${m} dir="auto" class="${f.big?'big':''}">${v}</textarea></label>`;
+    if(f.t==='img')return`<label>${f.l}${item?' (השאירו ריק כדי לשמור את הקיימת)':''}<input id="${id}" type="file" accept="image/*"></label>`;
+    if(f.t==='sugg')return`<div class="wsg" id="wsg"></div>`;
+    if(f.t==='select')return`<label>${f.l}<select id="${id}">${f.o.map(([x,t])=>`<option value="${x}"${String(x)===String(pv(F,base,f)||f.def||(f.k==='lang'?(item?'he':LANG):''))?' selected':''}>${t}</option>`).join('')}</select></label>`;
+    if(f.t==='date')return`<label>${f.l}<input id="${id}" type="date" value="${v}"${f.min&&!item?` min="${isoD(today)}"`:''}></label>`;
+    return`<label>${f.l}<input id="${id}" type="${f.t==='password'?'password':'text'}"${m}${f.t==='password'?'':' dir="auto"'} value="${v}"></label>`}).join('');
+  if(type==='weekend'){renderSugg();const lg=$('#f_lang');if(lg)lg.onchange=renderSugg}
+  const rc=$('#f_cat');if(type==='rec'&&rc)rc.onchange=()=>{const vals={};F.f.forEach(f=>{const el=$('#f_'+f.k);if(el&&f.t!=='img')vals[f.k]=el.value});vals.cat=rc.value;openForm('rec',item,vals)};
+  modal((item?'עריכה: ':'')+F.t);setTimeout(()=>$('#mf input,#mf textarea')?.focus(),50);
+}
+$('#mc').onclick=()=>$('#md').classList.remove('show');
+async function toJpeg(file,max=1600){
+  const b=await createImageBitmap(file),k=Math.min(1,max/Math.max(b.width,b.height)),c=document.createElement('canvas');
+  c.width=Math.round(b.width*k);c.height=Math.round(b.height*k);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(b,0,0,c.width,c.height);
+  return{data:c.toDataURL('image/jpeg',.85),w:c.width,h:c.height};
+}
+const parseSigns=t=>{const o=[];let c=null;for(const l of t.split(/\r?\n/)){const m=l.trim().match(/^\[(.+?)\]$/);if(m){c={n:m[1].trim(),t:[]};o.push(c)}else if(c)c.t.push(l)}return o.map(x=>({n:x.n,t:x.t.join('\n').trim()})).filter(x=>x.t)};
+$('#ms').onclick=async()=>{
+  const F=FORMS[ft]||{f:[]},body={type:ft},btn=$('#ms');
+  try{
+    btn.disabled=true;btn.textContent='שומר…';
+    for(const f of F.f){const el=$('#f_'+f.k);if(!el)continue;const opt=f.opt||!!editId;let v;
+      if(f.t==='img'){const file=el.files[0];if(!file){if(opt)continue;throw new Error('נא לבחור תמונה')}const j=await toJpeg(file);v=j.data;body.w=j.w;body.h=j.h}
+      else v=el.value.trim();
+      if(!v&&!opt)throw new Error('נא למלא את כל השדות');body[f.k]=v}
+    if(ft==='translate'){await saveTranslate();$('#md').classList.remove('show');toast('התרגום נשמר ✔');await refresh();return}
+    if(ft==='login'){pw=tpw=body.pw;const r=await api('auth',{method:'POST',body:'{}'});
+      if(r.role==='translator'){pw='';editor=false;translator=true;sessionStorage.setItem('tpw',tpw);sessionStorage.removeItem('pw')}
+      else{tpw='';translator=false;editor=true;sessionStorage.setItem('pw',pw);sessionStorage.removeItem('tpw')}
+      $('#md').classList.remove('show');await refresh();toast(r.role==='translator'?'ברוכים הבאים, מתרגמים ✔':'ברוכים הבאים, עורכים ✔');return}
+    if(F.prep)F.prep(body);
+    await api(editId?'items/'+editId:'items',{method:editId?'PUT':'POST',body:JSON.stringify(body)});
+    $('#md').classList.remove('show');
+    toast(editId?'נשמר ✔':ft==='wqs'?'ההצעה נשלחה, תודה! 💡':ft==='note'?'הפתק נוסף ללוח ✔':ft==='rec'?'ההמלצה נוספה ותעלה בתורה ✔':ft==='article'?'הכתבה נשלחה ומחכה לאישור עורך ✔':'נוסף בהצלחה ✔');
+    await refresh(editId?activeId:F.sid);if(F.q&&editor){if(body.lang)qLang=body.lang;openQueue(ft,true)}
+  }catch(e){if(ft==='login'){pw='';tpw=''}toast(e.message||'שגיאה')}
+  finally{btn.disabled=false;btn.textContent='שמירה'}
+};
+async function del(id){try{await api('items/'+id,{method:'DELETE'});await refresh()}catch(e){toast(e.message)}}   // מחיקה בודדת: בלי אישור
+async function delAll(type,label){
+  const list=items.filter(i=>i.type===type&&(type!=='article'||i.status!=='pending'));if(!list.length)return;
+  if(!confirm(`למחוק את כל ${label} (${list.length})? אי אפשר לבטל.`))return;
+  toast('מוחק…');try{for(const i of list)await api('items/'+i.id,{method:'DELETE'})}catch(e){toast(e.message)}
+  await refresh();toast('נמחק ✔');
+}
+
+/* ---------- אישור כתבות (עורכים) ---------- */
+function openReview(){ft='review';renderReview();modal('כתבות ממתינות לאישור');$('#ms').style.display='none';$('#mc').textContent='סגירה'}
+function renderReview(){
+  const ps=pending(),d14=isoD(new Date(today.getTime()+14*864e5));
+  $('#mf').innerHTML=ps.length?ps.map(a=>`<div class="rv" data-id="${a.id}">${a.img?`<img src="${src(a)}" alt="">`:''}<h4>${E(a.title)}</h4><div class="rt">${E(a.text)}</div><label>תאריך סיום – עד מתי הכתבה רלוונטית<input type="date" value="${d14}" min="${isoD(today)}"></label><div class="row"><button data-rej>דחייה</button><button class="big" data-ok>אישור</button></div></div>`).join(''):'<p style="margin-top:14px">אין כתבות שממתינות לאישור.</p>';
+  $$('#mf .rv').forEach(c=>{const id=c.dataset.id;
+    c.querySelector('[data-ok]').onclick=async()=>{const end=c.querySelector('input').value;if(!end)return toast('נא לבחור תאריך סיום');
+      try{await api('approve/'+id,{method:'POST',body:JSON.stringify({end})});toast('הכתבה אושרה ✔');await refresh('a0');renderReview()}catch(e){toast(e.message)}};
+    c.querySelector('[data-rej]').onclick=async()=>{
+      try{await api('items/'+id,{method:'DELETE'});await refresh();renderReview()}catch(e){toast(e.message)}};
+  });
+}
+
+/* ---------- תור משחקים יומיים (עורכים) ---------- */
+let qType='wordle',qLang=LANG;
+const qLabel=i=>i.type==='wordle'?i.word:i.type==='song'?i.songs[0].name.split('|')[0].trim()+(i.songs[0].artist?' – '+i.songs[0].artist:''):i.type==='charades'?i.answer.split('|')[0].trim()+' · '+i.cat:i.type==='verse'?i.name+(i.artist?' – '+i.artist:''):i.type==='conn'?i.groups.map(x=>x.t).join(' · '):i.type==='weekend'?(i.title||'חידון')+' · 20 שאלות':i.name+' · '+i.cat;
+const QTITLE={wordle:'לינגו – תור המילים',song:'גס דה סונג – תור השירים',charades:'נראהלי – תור המשימות',verse:'בית-פזמון – תור השירים',conn:'קישורית – תור הלוחות',weekend:'סופ"ש שאלות – תור החידונים (אחד לכל סופ"ש)',rec:'המלצות – תור (עד שבוע קדימה)'};
+function openQueue(type,keep){qType=type;if(!keep)qLang=LANG;ft='queue';renderQueue();modal(QTITLE[type]);$('#ms').style.display='none';$('#mc').textContent='סגירה'}
+function renderQueue(){
+  const q=items.filter(i=>i.type===qType&&(qType==='rec'||(i.lang||'he')===qLang)).sort(byOrd);
+  $('#mf').innerHTML=(qType==='rec'?'':`<div class="qlang"><button data-ql="he" class="${qLang==='he'?'on':''}">עברית</button><button data-ql="en" class="${qLang==='en'?'on':''}">English</button></div>`)+`<p class="qh">בכל יום עולה הפריט הראשון בתור. אחרי שהיום נגמר הוא נמחק והבא בתור עולה.</p>`+
+   (q.length?q.map((it,k)=>`<div class="qr" data-id="${it.id}"><span class="qn">${k+1}</span><b>${E(qLabel(it))}</b>${k===0?'<em>היום</em>':''}<span class="qb"><button data-up title="למעלה"${k?'':' disabled'}>▲</button><button data-dn title="למטה"${k<q.length-1?'':' disabled'}>▼</button><button data-ed title="עריכה">✎</button><button data-rm title="מחיקה">✕</button></span></div>`).join(''):'<p style="margin-top:12px">התור ריק – אין משחק היום.</p>')+
+   `<div class="row"><button class="big" id="qadd">＋ הוספה לתור</button></div>`;
+  const move=async(id,d)=>{const ids=q.map(x=>x.id),i=ids.indexOf(id),j=i+d;[ids[i],ids[j]]=[ids[j],ids[i]];
+    try{await api('reorder',{method:'POST',body:JSON.stringify({type:qType,ids})});await refresh();renderQueue()}catch(e){toast(e.message)}};
+  $$('#mf .qr').forEach(r=>{const id=r.dataset.id;
+    r.querySelector('[data-up]').onclick=()=>move(id,-1);r.querySelector('[data-dn]').onclick=()=>move(id,1);
+    r.querySelector('[data-ed]').onclick=()=>openForm(qType,items.find(x=>x.id===id));
+    r.querySelector('[data-rm]').onclick=async()=>{try{await api('items/'+id,{method:'DELETE'});await refresh();renderQueue()}catch(e){toast(e.message)}}});
+  $('#qadd').onclick=()=>openForm(qType,null,qType==='rec'?undefined:{lang:qLang});
+  $$('#mf [data-ql]').forEach(b=>b.onclick=()=>{qLang=b.dataset.ql;renderQueue()});
+}
+
+/* ---------- תרגום לאנגלית (מצב מתרגם) ---------- */
+const TRF={quote:[['name','שם האומר','text'],['text','הציטוט','area']],confession:[['text','הוידוי','area']],pic:[['caption','כיתוב','text']],event:[['name','שם האירוע','text']],birthday:[['name','שם','text']],article:[['title','כותרת','text'],['text','הטקסט','area']],rec:[['name','שם','text'],['by','יוצר/ת','text'],['where','איפה','text'],['why','למה ממליצים','area'],['from','שם הממליץ/ה','text']],note:[['text','הפתק','area'],['name','שם','text']]};
+let trId=null;
+function openTranslate(it){
+  ft='translate';trId=it.id;const en=it.en||{};
+  const box=(id,label,orig,val,area)=>`<label>${label}<small class="orig" dir="auto">${E(orig||'—')}</small>${area?`<textarea id="${id}" dir="ltr" maxlength="1500">${E(val||'')}</textarea>`:`<input id="${id}" dir="ltr" maxlength="200" value="${E(val||'')}">`}</label>`;
+  let h='';
+  if(TRF[it.type])h=TRF[it.type].map(([k,l,t])=>box('t_'+k,l,it[k],en[k],t==='area')).join('');
+  else if(it.type==='poll')h=box('t_question','השאלה',it.question,en.question)+it.options.map((o,k)=>box('t_o'+k,'אפשרות '+(k+1),o,(en.options||[])[k])).join('');
+  else if(it.type==='horoscope')h=it.signs.map((x,k)=>box('t_n'+k,'מזל '+(k+1),x.n,((en.signs||[])[k]||{}).n)+box('t_t'+k,'הטקסט',x.t,((en.signs||[])[k]||{}).t,true)).join('');
+  $('#mf').innerHTML=h;modal('תרגום לאנגלית');
+}
+async function saveTranslate(){
+  const it=items.find(i=>i.id===trId),v=id=>($('#'+id)||{value:''}).value.trim(),en={};
+  if(TRF[it.type])TRF[it.type].forEach(([k])=>{en[k]=v('t_'+k)});
+  else if(it.type==='poll'){en.question=v('t_question');en.options=it.options.map((_,k)=>v('t_o'+k))}
+  else if(it.type==='horoscope')en.signs=it.signs.map((_,k)=>({n:v('t_n'+k),t:v('t_t'+k)}));
+  await api('translate/'+trId,{method:'PUT',body:JSON.stringify({en})});
+}
+
+/* ---------- בניית העיתון ---------- */
+const byOrd=(a,b)=>(a.ord??0)-(b.ord??0)||a.created.localeCompare(b.created);
+const paras=t=>t.split(/\n\s*\n/).map(p=>p.trim()).filter(Boolean).map(p=>`<p>${E(p).replace(/\n/g,'<br>')}</p>`).join('');
+const src=i=>demo?DEMO.imgs[i.id]:`/api/img/${i.id}`;
+const dim=i=>i.w&&i.h?` width="${i.w}" height="${i.h}" style="aspect-ratio:${i.w}/${i.h}"`:'';
+const ICON={pics:'📷',quo:'💬',cf:'🤫',hor:'🔮',bd:'🎂',ev:'📅',board:'📌'};
+const ZEN={aries:'♈',taurus:'♉',gemini:'♊',cancer:'♋',leo:'♌',virgo:'♍',libra:'♎',scorpio:'♏',sagittarius:'♐',capricorn:'♑',aquarius:'♒',pisces:'♓'};
+const zsym=n=>{const a=Object.keys(ZOD).find(k=>n.includes(k));if(a)return ZOD[a];const l=n.toLowerCase(),b=Object.keys(ZEN).find(k=>l.includes(k));return b?ZEN[b]:'✦'};
+const PAPER=['#f6ebc8','#efe0b4','#f3dcc2','#e9ead0','#f2e5d0'];
+function build(){
+  const mob=innerWidth<860,K=(a,b)=>mob?a:b,S=[];
+  const of=t=>items.filter(i=>i.type===t),byNew=(a,b)=>b.created.localeCompare(a.created),mine=t=>of(t).filter(i=>(i.lang||'he')===LANG);
+  const act=i=>{const d=sod(i.created);return d<=today&&Math.round((today-d)/864e5)<=4};   // 4 ימים מההעלאה
+  const ctr=editor||translator;
+  const trb=(i,cls)=>ctr&&TRT.has(i.type)?`<button class="${cls} t" data-tr="${i.id}" title="תרגום לאנגלית" style="--k:${editor?2:0}">🌐</button>`:'';
+  const xb=i=>(editor?`<button class="x" data-del="${i.id}" title="מחיקה" style="--k:0">✕</button><button class="x e" data-edit="${i.id}" title="עריכה" style="--k:1">✎</button>`:'')+trb(i,'x');
+  const sxb=(i,all)=>(editor?`<button class="sx" data-del="${i.id}" title="מחיקה" style="--k:0">✕</button><button class="sx e" data-edit="${i.id}" title="עריכה" style="--k:1">✎</button>`:'')+trb(i,'sx')+(all?all((editor?2:0)+(ctr&&TRT.has(i.type)?1:0)):'');
+  const dall=(t,l,k)=>editor&&items.some(i=>i.type===t&&(t!=='article'||i.status!=='pending'))?`<button class="sxa" style="--k:${k||0}" data-delall="${t}" data-label="${l}">🗑 מחיקת הכל</button>`:'';
+  const qbtn=ty=>k=>editor?`<button class="sxa" style="--k:${k}" data-queue="${ty}">📋 תור</button>`:'';
+  const multi=(id,t,cls,title,list,render,o={})=>S.push({id,g:id,t,i:ICON[id],h:`<section class="scr ${cls}" id="${id}" data-g="${id}">${o.fx||''}<div class="sc"><div class="wrap"><h2 class="hd">${title}</h2><div class="cnt">${o.pre||''}${render(list)}</div></div></div>${o.fab||''}${o.da||''}</section>`});
+  const fab=(k,l)=>`<button class="fab" data-k="${k}">＋ ${l}</button>`;
+  const none=(n,m)=>n?'':`<p class="none">${m||'עדיין ריק – תהיו הראשונים!'}</p>`;
+
+  of('article').filter(a=>a.status!=='pending'&&(!a.end||D(a.end)>=today)).sort((a,b)=>a.created.localeCompare(b.created)).forEach((a,k)=>
+    S.push({id:'a'+k,g:'a'+k,t:L(a,'title'),grp:'כתבות',i:'📄',h:`<section class="scr art ${a.img?'im':''} ${L(a,'text').length>900?'lg':''}" id="a${k}" data-g="a${k}"><div class="sc"><div class="wrap">${a.img?`<img src="${src(a)}" alt=""${dim(a)}>`:''}<div><div class="ht"><h2 dir="auto">${E(L(a,'title'))}</h2></div><div class="bd" dir="auto">${paras(L(a,'text'))}</div></div></div></div>${sxb(a,k2=>dall('article','הכתבות',k2))}</section>`}));
+
+  const ps=of('pic').filter(act).sort(byNew);
+  multi('pics','תמונות מהשבוע','pics','תמונות מהשבוע',ps,c=>{const R=seed(c.length+11);
+    return`<div class="phs">${c.map(p=>`<figure class="ph" data-nid="${p.id}" style="--r:${(R()*10-5).toFixed(1)}deg;--y:${Math.round(R()*26-13)}px;--w:${[210,270,320,240][Math.floor(R()*4)]}px"><img src="${src(p)}" alt="${E(L(p,'caption'))}"${dim(p)}>${L(p,'caption')?`<figcaption dir="auto">${E(L(p,'caption'))}</figcaption>`:''}${xb(p)}</figure>`).join('')}</div>`},{fab:fab('pic','העלאת תמונה'),pre:none(ps.length),da:dall('pic','התמונות')});
+
+  const qs=of('quote').filter(act).sort(byNew),P=['#ffd9a0','#cfe8d5','#f9c5cc','#c8dcf4','#f3e29a','#e0cdf2'];
+  multi('quo','ציטוטים','quo','ציטוטים',qs,c=>{const R=seed(c.length+3);
+    return`<div class="qs">${c.map((q,i)=>`<div class="q" data-nid="${q.id}" style="background:${P[i%6]};--r:${(R()*8-4).toFixed(1)}deg;--y:${Math.round(R()*30-15)}px;--w:${[250,310,370,280][Math.floor(R()*4)]}px;--fs:${(1+R()*.35).toFixed(2)}rem"><p dir="auto">${E(L(q,'text'))}</p><b dir="auto">— ${E(L(q,'name'))}</b>${xb(q)}</div>`).join('')}</div>`},{fab:fab('quote','הוספת ציטוט'),pre:none(qs.length),da:dall('quote','הציטוטים')});
+
+  const cs=of('confession').filter(act).sort(byNew);
+  multi('cf','וידויים','cfs','וידויים של קיבוצניקים עירוניים',cs,c=>{const R=seed(c.length+5);
+    return`<div class="cfq">${c.map(x=>`<div class="cfc" data-nid="${x.id}" dir="auto" style="--r:${(R()*3-1.5).toFixed(1)}deg;--y:${Math.round(R()*12-6)}px;--w:${[250,290,330][Math.floor(R()*3)]}px">${E(L(x,'text')).replace(/\n/g,'<br>')}${xb(x)}</div>`).join('')}</div>`},{fab:fab('confession','הוספת וידוי'),pre:none(cs.length),da:dall('confession','הוידויים')});
+
+  // המלצת היום (אחרי הוידויים, לפני הסקר): תור יומי; גולשים מוסיפים, רק עורכים רואים ומסדרים את התור
+  {const rc=of('rec').sort(byOrd)[0],by=rc&&((RECF[rc.cat]||[]).find(x=>x[0]==='by')||['',''])[1].replace(/ \(.*\)/,'');
+   const card=rc?`<div class="rc" data-nid="${rc.id}">${rc.img?`<img src="${src(rc)}" alt=""${dim(rc)}>`:''}<div class="rb"><span class="rcat">${RICON[rc.cat]||'⭐'} <span>${E(rc.cat)}</span></span><h3 dir="auto">${E(L(rc,'name'))}</h3>${L(rc,'by')?`<p class="rby"><span>${E(by)}</span>: <span dir="auto">${E(L(rc,'by'))}</span></p>`:''}<p class="rwhy" dir="auto">${E(L(rc,'why'))}</p>${L(rc,'where')?`<p class="rwh">📍 <span dir="auto">${E(L(rc,'where'))}</span></p>`:''}${L(rc,'from')?`<small><span>המליץ/ה</span>: <span dir="auto">${E(L(rc,'from'))}</span></small>`:''}</div></div>`:'<p class="none">אין המלצה להיום – אפשר להוסיף!</p>';
+   S.push({id:'g_rec',g:'g_rec',t:'המלצת היום',i:'⭐',h:`<section class="scr recS" id="g_rec" data-g="g_rec"><div class="sc"><div class="wrap"><h2 class="hd">המלצת היום</h2><div class="cnt">${card}</div></div></div>${fab('rec','הוספת המלצה')}${rc?sxb(rc,qbtn('rec')):qbtn('rec')(0)}</section>`})}
+
+  const hs=of('horoscope').sort(byNew)[0];
+  if(hs){const sg=EN&&hs.en&&hs.en.signs?hs.signs.map((x,k)=>({n:(hs.en.signs[k]||{}).n||x.n,t:(hs.en.signs[k]||{}).t||x.t})):hs.signs;
+    S.push({id:'hor',g:'hor',t:'הורוסקופ',i:ICON.hor,h:`<section class="scr hor" id="hor" data-g="hor"><div class="sc"><div class="wrap"><h2 class="hd">הורוסקופ</h2><div class="cnt"><div class="hs">${sg.map(h=>`<div class="hp" tabindex="0" data-n="${E(h.n)}"><h3><i>${zsym(h.n)}</i><span>${E(h.n)}</span></h3><div class="t" dir="auto">${E(h.t).replace(/\n/g,'<br>')}</div></div>`).join('')}</div></div></div></div>${sxb(hs)}</section>`})}
+
+  const pl=of('poll').sort(byNew)[0];
+  if(pl)S.push({id:'poll',g:'poll',t:'סקר',i:'📊',h:`<section class="scr pollS" id="poll" data-g="poll"><div class="sc"><div class="wrap"><h2 class="hd">סקר</h2><div class="cnt">${pollHtml(pl)}</div></div></div>${sxb(pl)}</section>`});
+
+  // ימי הולדת: כל החודש הנוכחי (גם תאריכים שכבר עברו)
+  const bds=of('birthday').filter(b=>D(b.date).getMonth()===today.getMonth()).sort((a,b)=>D(a.date).getDate()-D(b.date).getDate());
+  if(bds.length){const C=['#ff5d73','#ffb400','#27b59a','#4aa8ff','#7a5cff'],R=seed(7);
+    const fx=`<div class="fx">`+Array.from({length:36},()=>`<span class="cn" style="left:${R()*100}%;background:${C[Math.floor(R()*5)]};animation-duration:${5+R()*6}s;animation-delay:-${R()*10}s"></span>`).join('')+Array.from({length:7},(_,i)=>`<span class="bl2" style="left:${8+i*13+R()*5}%;background:${C[i%5]};animation-duration:${16+R()*10}s;animation-delay:-${R()*16}s"></span>`).join('')+`</div>`;
+    multi('bd','ימי הולדת','bds','🎉 מזל טוב 🎂',bds,c=>`<div class="bl">${c.map((x,i)=>`<div class="bc" style="animation-delay:${i*.2}s"><div class="pw"><img src="${src(x)}" alt="">${today.getFullYear()>D(x.date).getFullYear()?`<i class="age"><b>${today.getFullYear()-D(x.date).getFullYear()}</b></i>`:''}</div><h3 dir="auto">${E(L(x,'name'))}</h3><span>${fmt(D(x.date))}</span>${xb(x)}</div>`).join('')}</div>`,{fx,da:dall('birthday','ימי ההולדת')})}
+
+  // לוח מודעות: פתקים על לוח שעם
+  const ns=of('note').filter(n=>D(n.until)>=today).sort(byNew);
+  multi('board','לוח מודעות','corkS','לוח מודעות',ns,c=>{const R=seed(c.length+9);
+    return`<div class="cork">${c.map((n,i)=>`<div class="pnw" data-nid="${n.id}" style="--r:${(R()*8-4).toFixed(1)}deg;--y:${Math.round(R()*14-7)}px;--w:${[200,225,250,215][Math.floor(R()*4)]}px"><div class="pn2" data-t="${Math.floor(R()*3)}" style="--bg:${PAPER[i%PAPER.length]}"><i class="pin"></i><p dir="auto">${E(L(n,'text')).replace(/\n/g,'<br>')}</p>${n.name?`<b dir="auto">— ${E(L(n,'name'))}</b>`:''}</div>${xb(n)}</div>`).join('')}</div>`},{fab:fab('note','הוספת פתק'),pre:none(ns.length,'עדיין אין פתקים על הלוח – תלו את הראשון!'),da:dall('note','הפתקים')});
+
+  // אירועים: עד תאריך הסיום (כולל), החודש הנוכחי והבא בלבד, כרונולוגי
+  const mi=d=>d.getFullYear()*12+d.getMonth();
+  const evs=of('event').filter(e=>{const d=D(e.date);return d>=today&&mi(d)-mi(today)<=1}).sort((a,b)=>a.date.localeCompare(b.date));
+  multi('ev','אירועים קרובים','evs','אירועים קרובים',evs,c=>`<div class="el">${c.map(e=>`<figure><img src="${src(e)}" alt="${E(L(e,'name'))}"${dim(e)}><figcaption dir="auto">${E(L(e,'name'))}</figcaption>${xb(e)}</figure>`).join('')}</div>${mob&&c.length>1?`<div class="dots"><small>החליקו הצידה לעוד אירועים</small><div>${c.map((_,i)=>`<b${i?'':' class="on"'}></b>`).join('')}</div></div>`:''}`,{fab:fab('event','הוספת אירוע'),pre:none(evs.length,'אין אירועים קרובים כרגע.'),da:dall('event','האירועים')});
+
+  const GM=[['conn','קישורית','🧩','מצאו ארבע קבוצות של ארבע מילים עם מכנה משותף'],['wordle','לינגו','🔤','נחשו את המילה בת 5 האותיות. ירוק: אות במקום הנכון, צהוב: האות במילה אבל במקום אחר'],['song','גס דה סונג','🎵','לפניכם תרגום של קטע משיר ישראלי. נחשו מהו השיר'],['charades','נראהלי','🙈','התמונה רומזת למילה או לביטוי. הקטגוריה מופיעה מעליה'],['verse','בית-פזמון','🎼','לפניכם הפזמון. כתבו את מילות הבית הראשון: מקבלים ציון מ-1 עד 10, והציון סלחני לטעויות כתיב, ניסוח ופיסוק. יש שני רמזים: האמן ושם השיר'],['weekend','סופ"ש שאלות','❓','גוללים בין 20 השאלות. חושפים את התשובה ומסמנים בעצמכם אם צדקתם או טעיתם']];
+  for(const [ty,t,ic,hint] of GM){const g=mine(ty).sort(byOrd)[0];if(!g)continue;
+    if(ty==='weekend'&&!(editor||demo||weekendOpen()))continue;   // פתוח לקוראים רק מחמישי 20:00 עד שבת
+    const note=ty==='weekend'&&editor&&!demo&&!weekendOpen()?' 🔒 סגור לקוראים עד חמישי ב-20:00 (אתם רואים אותו כעורכים)':'';
+    S.push({id:'g_'+ty,g:'g_'+ty,t,i:ic,grp:'משחקים',gi:'🎮',h:`<section class="scr gmS${ty==='weekend'?' nonoS':''}" id="g_${ty}" data-g="g_${ty}"><div class="sc"><div class="wrap"><h2 class="hd">${t}</h2><div class="cnt"><p class="gh"><span>${hint}</span>${note?`<span class="gnote">${note}</span>`:''}</p><div class="gm" data-gid="${g.id}" data-ty="${ty}"></div></div></div></div>${ty==='weekend'?fab('wqs','הציעו שאלה'):''}${sxb(g,qbtn(ty))}</section>`})}
+
+  $('#paper').innerHTML=S.map(s=>s.h).join('');
+  let nav='',g='';for(const s of S){if(s.t==null)continue;if(s.grp&&s.grp!==g)nav+=`<div class="grp">${s.gi||'📰'} ${s.grp}</div>`;g=s.grp||'';nav+=`<a data-t="${s.id}" class="${s.grp?'k':''}"><i>${s.i}</i>${E(s.t)}</a>`}
+  $('#nav').innerHTML=nav;
+  $$('#nav a').forEach(a=>a.onclick=()=>{go(a.dataset.t);closeMenu()});
+  $$('.fab').forEach(b=>b.onclick=()=>openForm(b.dataset.k));
+  $$('[data-del]').forEach(b=>b.onclick=e=>{e.stopPropagation();del(b.dataset.del)});
+  $$('[data-edit]').forEach(b=>b.onclick=e=>{e.stopPropagation();const it=items.find(i=>i.id===b.dataset.edit);if(it)openForm(it.type,it)});
+  $$('[data-tr]').forEach(b=>b.onclick=e=>{e.stopPropagation();const it=items.find(i=>i.id===b.dataset.tr);if(it)openTranslate(it)});
+  $$('[data-queue]').forEach(b=>b.onclick=e=>{e.stopPropagation();openQueue(b.dataset.queue)});
+  $$('.ph').forEach(f=>f.onclick=e=>{if(!e.target.closest('.x'))openImg(f)});
+  $$('[data-delall]').forEach(b=>b.onclick=e=>{e.stopPropagation();delAll(b.dataset.delall,b.dataset.label)});
+  $$('[data-vote]').forEach(b=>b.onclick=()=>vote(b.dataset.vote));
+  $$('[data-showres]').forEach(b=>b.onclick=()=>{showRes[b.dataset.showres]=true;build()});
+  $$('.gm').forEach(el=>{const g=items.find(i=>i.id===el.dataset.gid);if(g)try{({conn:initConn,wordle:initWordle,song:initSong,charades:initCharades,verse:initVerse,weekend:initWeekend})[el.dataset.ty](el,g)}catch(err){console.error(err);try{localStorage.removeItem(gk(g));({conn:initConn,wordle:initWordle,song:initSong,charades:initCharades,verse:initVerse,weekend:initWeekend})[el.dataset.ty](el,g)}catch(e2){el.innerHTML='<p style="text-align:center;padding:20px">לא ניתן לטעון את המשחק כרגע</p>'}}});
+  $$('.hp').forEach(p=>{p.onclick=()=>openZ(p);p.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openZ(p)}}});
+  $$('.el').forEach(el=>{const dots=el.parentElement.querySelectorAll('.dots b');if(!dots.length)return;
+    const upd=()=>{const r=el.getBoundingClientRect(),m=r.left+r.width/2;let bi=0,bd=1e9;
+      [...el.children].forEach((f,i)=>{const q=f.getBoundingClientRect(),d=Math.abs(q.left+q.width/2-m);if(d<bd){bd=d;bi=i}});
+      [...el.children].forEach((f,i)=>{f.classList.toggle('cur',i===bi);f.style.setProperty('--nx',((i<bi?8:i>bi?-8:0)*(EN?-1:1))+'px')});dots.forEach((d,i)=>d.classList.toggle('on',i===bi))};
+    el.onscroll=upd;upd()});
+  fitAll();
+  go(S.some(s=>s.id===activeId)?activeId:S[0].id);
+}
+function go(id,toEnd){
+  const s=document.getElementById(id);if(!s)return;activeId=id;
+  $$('.scr').forEach(x=>{x.classList.remove('in');x.classList.toggle('active',x===s)});
+  const sc=s.querySelector('.sc');sc.scrollTop=toEnd?sc.scrollHeight:0;requestAnimationFrame(()=>s.classList.add('in'));
+  $$('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.t===(s.dataset.g||id)));
+}
+
+/* ---------- גלילה רציפה: בסוף מסך ממשיכים אוטומטית למסך הבא ---------- */
+let lockT=0,lastWheel=0;
+function step(dir){if(Date.now()<lockT)return;const ids=$$('.scr').map(s=>s.id),j=ids.indexOf(activeId)+dir;if(j<0||j>=ids.length)return;lockT=Date.now()+850;go(ids[j],dir<0)}
+const atB=sc=>sc.scrollTop+sc.clientHeight>=sc.scrollHeight-2,atT=sc=>sc.scrollTop<=1;
+const actSc=t=>{const sc=t.closest&&t.closest('.sc');return sc&&sc.parentElement.classList.contains('active')?sc:null};
+$('#paper').addEventListener('wheel',e=>{const sc=actSc(e.target);if(!sc||Math.abs(e.deltaX)>Math.abs(e.deltaY))return;
+  const gap=e.timeStamp-lastWheel;lastWheel=e.timeStamp;
+  if(e.deltaY>6&&atB(sc)){e.preventDefault();if(gap>140)step(1)}else if(e.deltaY<-6&&atT(sc)){e.preventDefault();if(gap>140)step(-1)}},{passive:false});
+let ty=0,tx=0,tB=false,tT=false,tSc=null;
+$('#paper').addEventListener('touchstart',e=>{tSc=actSc(e.target);if(!tSc)return;ty=e.touches[0].clientY;tx=e.touches[0].clientX;tB=atB(tSc);tT=atT(tSc)},{passive:true});
+$('#paper').addEventListener('touchend',e=>{if(!tSc)return;const t=e.changedTouches[0],dy=ty-t.clientY,dx=tx-t.clientX;
+  if(Math.abs(dy)<60||Math.abs(dx)>Math.abs(dy))return;if(dy>0&&tB&&atB(tSc))step(1);else if(dy<0&&tT&&atT(tSc))step(-1)},{passive:true});
+
+/* ---------- סקר ---------- */
+const showRes={};
+const Lq=p=>(EN&&p.en&&p.en.question)||p.question,Lo=(p,i,o)=>(EN&&p.en&&p.en.options&&p.en.options[i])||o;
+function pollHtml(p){
+  const total=p.counts.reduce((a,b)=>a+b,0),res=p.voted||showRes[p.id]||editor;
+  const q=`<h3 class="pq" dir="auto">${E(Lq(p))}</h3>`;
+  if(!res)return q+(p.anon?'':'<input id="pollName" class="pn" placeholder="השם שלכם (חובה)" maxlength="60">')+`<div class="po">${p.options.map((o,i)=>`<button data-vote="${i}">${E(Lo(p,i,o))}</button>`).join('')}</div><button class="lnk" data-showres="${p.id}">הצגת תוצאות</button>`;
+  return q+`<div class="pr">${p.options.map((o,i)=>{const c=p.counts[i],pc=total?Math.round(c*100/total):0;
+    return`<div class="prow"><div class="plab"><span dir="auto">${E(Lo(p,i,o))}</span><b>${c} · ${pc}%</b></div><div class="bar"><i style="width:${pc}%"></i></div>${p.names&&p.names[i].length?`<small>${E(p.names[i].join(', '))}</small>`:''}</div>`}).join('')}</div><p class="none" style="margin-top:12px">${p.voted?'תודה שהצבעתם! ':''}סה״כ ${total} הצבעות</p>`;
+}
+async function vote(opt){
+  const p=items.find(i=>i.type==='poll'),n=$('#pollName');if(!p)return;
+  if(!p.anon&&!(n&&n.value.trim()))return toast('נא להזין שם לפני ההצבעה');
+  try{await api('vote/'+p.id,{method:'POST',body:JSON.stringify({opt:+opt,name:n?n.value.trim():''})});toast('ההצבעה נקלטה ✔');await refresh('poll')}catch(e){toast(e.message);await refresh('poll')}
+}
+
+/* ---------- משחקים ---------- */
+const gk=g=>`g2_${g.id}_${g.upd||0}`;
+const gload=k=>{try{const v=JSON.parse(localStorage.getItem(k));return v&&typeof v==='object'&&!Array.isArray(v)?v:null}catch{return null}},gsave=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
+const hash=s=>Math.abs([...String(s)].reduce((a,c)=>(a*31+c.charCodeAt(0))|0,7));
+const shuffle=(a,R)=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const CC=['#ffe17a','#9be3a8','#9cc8ff','#d3b4ff'];
+// סטטיסטיקה: התוצאה נשלחת פעם אחת, ואז רואים איך הלך לאחרים
+async function gstats(g,st,save,k){
+  try{if(!st.rep){const r=await api('game/'+g.id+'/result',{method:'POST',body:JSON.stringify({k})});st.rep=1;st.mine=k;save();return r.c}
+    return (await api('stats/'+g.id)).c}catch{return null}
+}
+const statsHtml=(c,rows,mine)=>{if(!c)return '';const mx=Math.max(1,...rows.map(([,k])=>c[k]||0)),tot=rows.reduce((a,[,k])=>a+(c[k]||0),0);
+  return`<div class="gs"><h4>איך הלך לאחרים · ${tot===1?'שחקן אחד':tot+' שחקנים'}</h4>${rows.map(([l,k])=>`<div class="gsr${k===mine?' me':''}"><span>${l}</span><i style="--w:${Math.round((c[k]||0)*100/mx)}%"></i><b>${c[k]||0}</b></div>`).join('')}</div>`};
+function initConn(el,g){
+  const key=gk(g),M=6,words=g.groups.flatMap((x,gi)=>x.w.map(w=>({w,gi})));
+  let st=gload(key)||{solved:[],miss:0,sel:[],order:shuffle(words.map((_,i)=>i),seed(hash(g.id)))},msg='',sc;
+  const won=()=>st.solved.length===4,lost=()=>st.miss>=M&&!won(),save=()=>gsave(key,st);
+  function R(){
+    const left=st.order.filter(i=>!st.solved.includes(words[i].gi)),done=won()||lost();
+    if(done&&sc===undefined){sc=null;gstats(g,st,save,won()?'m'+st.miss:'x').then(c=>{sc=c||false;R()})}
+    const rows=(lost()?[...st.solved,...[0,1,2,3].filter(x=>!st.solved.includes(x))]:st.solved).map(gi=>`<div class="cs" style="background:${CC[gi]}${!st.solved.includes(gi)?';opacity:.6':''}"><b>${E(g.groups[gi].t)}</b><span>${g.groups[gi].w.map(E).join(' · ')}</span></div>`);
+    const srows=[...Array(M).keys()].map(i=>[i===0?'ללא טעויות':i===1?'טעות אחת':i+' טעויות','m'+i]).concat([['לא הצליחו','x']]);
+    el.innerHTML=rows.join('')+(done?`<p class="gmsg">${won()?'🎉 כל הכבוד! פתרתם את כל הקבוצות':'לא נורא, הנה הפתרון'}</p>${statsHtml(sc,srows,st.mine)}`:
+      `<div class="cg">${left.map(i=>`<button class="ct${st.sel.includes(i)?' sel':''}" data-i="${i}">${E(words[i].w)}</button>`).join('')}</div>
+       <p class="gmsg">${msg||'&nbsp;'}</p><div class="cmiss">פסילות שנותרו: ${'●'.repeat(M-st.miss)}${'○'.repeat(st.miss)}</div>
+       <div class="gctl"><button data-a="mix">ערבוב</button><button data-a="clr">ביטול בחירה</button><button data-a="hint"${st.sel.length===1&&st.miss<M-1?'':' disabled'} title="סמנו מילה אחת ולחצו: יסומן עוד אחד מהקבוצה שלה, בעלות של פסילה">💡 רמז (פסילה)</button><button class="big" data-a="go"${st.sel.length===4?'':' disabled'}>שליחה</button></div>`);
+    el.querySelectorAll('.ct').forEach(b=>b.onclick=()=>{const i=+b.dataset.i,k=st.sel.indexOf(i);if(k>=0)st.sel.splice(k,1);else if(st.sel.length<4)st.sel.push(i);msg='';save();R()});
+    const A=a=>el.querySelector(`[data-a=${a}]`);
+    if(A('mix'))A('mix').onclick=()=>{st.order=shuffle(st.order,Math.random);save();R()};
+    if(A('clr'))A('clr').onclick=()=>{st.sel=[];save();R()};
+    if(A('hint'))A('hint').onclick=()=>{const i=st.sel[0],gi=words[i].gi,cand=st.order.filter(j=>words[j].gi===gi&&j!==i);
+      if(!cand.length)return;st.sel.push(cand[0]);st.miss++;msg='רמז: סימנתי עוד מילה מאותה קבוצה (עלה בפסילה)';save();R()};
+    if(A('go'))A('go').onclick=()=>{const c=[0,0,0,0];st.sel.forEach(i=>c[words[i].gi]++);const gi=c.findIndex(x=>x===4);
+      if(gi>=0){st.solved.push(gi);msg='נכון! ✔'}else{st.miss++;msg=Math.max(...c)===3?'כמעט! שלוש מתוך הארבע שייכות לאותה קבוצה':'לא נכון, נסו שוב'}
+      st.sel=[];save();R()};
+  }
+  R();
+}
+const FIN={'כ':'ך','מ':'ם','נ':'ן','פ':'ף','צ':'ץ'},BASE={'ך':'כ','ם':'מ','ן':'נ','ף':'פ','ץ':'צ'},nl=c=>BASE[c]||c;
+// פריסת מקלדת עברית רגילה (משמאל לימין, כמו במקלדת פיזית), כולל אותיות סופיות
+const KBEN=[['q','w','e','r','t','y','u','i','o','p'],['a','s','d','f','g','h','j','k','l'],['z','x','c','v','b','n','m']];
+const KB=[['ק','ר','א','ט','ו','ן','ם','פ'],['ש','ד','ג','כ','ע','י','ח','ל','ך','ף'],['ז','ס','ב','ה','נ','מ','צ','ת','ץ']];
+function initWordle(el,g){
+  const key=gk(g),en=g.lang==='en',NL=en?(c=>c.toLowerCase()):nl,sol=[...g.word].map(NL);let st=gload(key)||{guesses:[],cur:''},sc;
+  const ev=w=>{const r=Array(5).fill('n'),left={};sol.forEach((c,i)=>{if(w[i]===c)r[i]='g';else left[c]=(left[c]||0)+1});
+    w.forEach((c,i)=>{if(r[i]!=='g'&&left[c]>0){r[i]='y';left[c]--}});return r};
+  const won=()=>st.guesses.length&&st.guesses[st.guesses.length-1].join('')===sol.join(''),lost=()=>!won()&&st.guesses.length>=6,save=()=>gsave(key,st);
+  function R(){
+    const best={};st.guesses.forEach(w=>ev(w).forEach((r,i)=>{const c=w[i];if(r==='g'||(r==='y'&&best[c]!=='g')||!best[c])best[c]=r}));
+    const rows=[];for(let r=0;r<6;r++){const w=st.guesses[r],cur=r===st.guesses.length&&!won()?[...st.cur]:null,e=w?ev(w):null;
+      rows.push(`<div class="wr">${[0,1,2,3,4].map(i=>{const l=w?w[i]:cur&&cur[i];return`<div class="wt${e?' '+e[i]:''}">${l?(en?l.toUpperCase():(i===4&&FIN[l]?FIN[l]:l)):''}</div>`}).join('')}</div>`)}
+    const done=won()||lost();
+    if(done&&sc===undefined){sc=null;gstats(g,st,save,won()?'w'+st.guesses.length:'x').then(c=>{sc=c||false;R()})}
+    const srows=[1,2,3,4,5,6].map(n=>['ניסיון '+n,'w'+n]).concat([['לא הצליחו','x']]);
+    el.innerHTML=`<div class="wg">${rows.join('')}</div><p class="gmsg">${won()?`🎉 כל הכבוד! ניחשתם ב-${st.guesses.length} ניסיונות`:lost()?'המילה הייתה: <b>'+E(en?g.word.toUpperCase():g.word)+'</b>':'&nbsp;'}</p>`+
+      (done?statsHtml(sc,srows,st.mine):`<div class="kb">${(en?KBEN:KB).map((row,ri)=>`<div>${ri===2?'<button class="kk wide" data-k="Enter" title="שליחה">⏎</button>':''}${row.map(c=>`<button class="kk ${best[NL(c)]||''}" data-k="${c}">${c}</button>`).join('')}${ri===2?'<button class="kk wide" data-k="Backspace" title="מחיקה">⌫</button>':''}</div>`).join('')}</div>`);
+    el.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>press(b.dataset.k));
+  }
+  let busy=false;
+  async function submit(){const w=[...st.cur];
+    if(g.strict!==false&&w.join('')!==sol.join('')){busy=true;const m=el.querySelector('.gmsg');if(m)m.textContent='בודק במילון…';const ok=await isWord(w,en);busy=false;
+      if(!ok){R();return toast('המילה לא נמצאה במילון – נסו מילה אחרת')}}
+    st.guesses.push(w);st.cur='';save();R()}
+  function press(k){if(busy||won()||lost())return;
+    if(k==='Backspace')st.cur=st.cur.slice(0,-1);
+    else if(k==='Enter'){if(st.cur.length<5)return toast('צריך 5 אותיות');return submit()}
+    else if((en?/^[a-zA-Z]$/:/^[א-ת]$/).test(k)&&st.cur.length<5)st.cur+=NL(k);   // סופית באמצע הופכת לרגילה; רגילה בסוף מוצגת כסופית
+    save();R()}
+  window.__wd={el,press};R();
+}
+// בדיקת מילה מול מילוג, דרך השרת (אם לא ברור או אין חיבור – לא חוסמים)
+async function isWord(w,en){
+  if(demo)return true;
+  const base=w.join(''),k=(en?'me_':'ml_')+base;let c=null;try{c=localStorage.getItem(k)}catch{}if(c!==null)return c==='1';
+  try{const r=await api('word/'+encodeURIComponent(base)+(en?'?lang=en':''));if(r.ok===null||r.ok===undefined)return true;
+    try{localStorage.setItem(k,r.ok?'1':'0')}catch{}return !!r.ok}catch{return true}
+}
+if(!window.__kb){window.__kb=1;document.addEventListener('keydown',e=>{const w=window.__wd;if(!w||!w.el.isConnected||e.ctrlKey||e.metaKey||e.altKey)return;
+  if(e.target.matches('input,textarea,select')||$('#md.show')||!w.el.closest('.scr').classList.contains('active'))return;
+  if(e.key==='Enter'||e.key==='Backspace'||/^[א-ת]$/.test(e.key)||/^[a-zA-Z]$/.test(e.key)){e.preventDefault();w.press(e.key)}})}
+const sn=s=>String(s).normalize('NFD').replace(/[\u0591-\u05C7]/g,'').toLowerCase().replace(/[^\p{L}\p{N}]/gu,'');
+const lev=(a,b)=>{const d=Array.from({length:a.length+1},(_,i)=>[i,...Array(b.length).fill(0)]);for(let j=1;j<=b.length;j++)d[0][j]=j;
+  for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return d[a.length][b.length]};
+const okGuess=(answers,x)=>{const t=sn(x);return t&&answers.map(sn).some(a=>a===t||lev(a,t)<=Math.floor(a.length/6))};
+function initSong(el,g){
+  const key=gk(g),s=g.songs[0],names=s.name.split('|').map(x=>x.trim()),title=names[0];let st=gload(key)||{res:null,hint:0},bad='',sc;const save=()=>gsave(key,st);
+  function R(){
+    if(st.res&&sc===undefined){sc=null;gstats(g,st,save,st.res==='ok'?'win':'x').then(c=>{sc=c||false;R()})}
+    el.innerHTML=`<div class="sq"><small>תרגום של קטע מהשיר</small><p dir="auto">${E(s.tr).replace(/\n/g,'<br>')}</p></div>`+(st.res?
+      `<p class="gmsg">${st.res==='ok'?'✔ נכון!':'התשובה:'} <b>${E(title)}</b>${s.artist?' – '+E(s.artist):''}</p><div class="sq orig"><small>הקטע המקורי</small><p dir="auto">${E(s.orig).replace(/\n/g,'<br>')}</p></div>${statsHtml(sc,[['ניחשו','win'],['ויתרו','x']],st.mine)}`:
+      (st.hint&&s.artist?`<p class="gmsg">💡 האמן/ית: <b>${E(s.artist)}</b></p>`:'')+`<input id="songIn" class="pn" dir="auto" placeholder="איזה שיר זה?" maxlength="100" autocomplete="off"><p class="gmsg">${bad||'&nbsp;'}</p><div class="gctl"><button data-a="skip">ויתור</button>${s.artist&&!st.hint?'<button data-a="hint">💡 רמז: מי האמן?</button>':''}<button class="big" data-a="go">ניחוש</button></div>`);
+    const A=a=>el.querySelector(`[data-a=${a}]`),inp=el.querySelector('#songIn');
+    if(A('skip'))A('skip').onclick=()=>{st.res='skip';save();R()};
+    if(A('hint'))A('hint').onclick=()=>{st.hint=1;save();R()};
+    if(A('go')){const go=()=>{if(!inp.value.trim())return;if(okGuess(names,inp.value)){st.res='ok';bad='';save();R()}else{bad='לא נכון, נסו שוב';R()}};A('go').onclick=go;inp.onkeydown=e=>{if(e.key==='Enter')go()}}
+  }
+  R();
+}
+// ---- סופ"ש שאלות ----
+function ilNow(){const f=new Intl.DateTimeFormat('en-US',{timeZone:'Asia/Jerusalem',weekday:'short',hour:'numeric',hour12:false}).formatToParts(new Date());return{d:f.find(p=>p.type==='weekday').value,h:(+f.find(p=>p.type==='hour').value)%24}}
+const weekendOpen=()=>{const{d,h}=ilNow();return(d==='Thu'&&h>=20)||d==='Fri'||d==='Sat'};   // חמישי 20:00 עד סוף שבת (שעון ישראל)
+const WQG=[['0–5',0,5],['6–10',6,10],['11–15',11,15],['16–19',16,19],['20',20,20]];
+const wqLabel=s=>s>=20?'מושלם! 🏆':s>=17?'מצוין! 🌟':s>=14?'יפה מאוד 👏':s>=10?'לא רע בכלל 🙂':s>=5?'יש מקום להשתפר 💪':'בפעם הבאה! 😅';
+function initWeekend(el,g){
+  const Q=g.questions,N=Q.length,key=gk(g);
+  let st=gload(key)||{rev:{},ok:{},view:'q',cur:0,shown:0},sc,slide=Math.min(st.cur||0,N-1);const save=()=>gsave(key,st);
+  const score=()=>Object.values(st.ok).filter(v=>v===1).length,graded=()=>Object.keys(st.ok).length,complete=()=>graded()===N;
+  const slideHtml=(x,i)=>`<article class="wqa"><small>שאלה ${i+1}</small><p class="wqq" dir="auto">${E(x.q)}</p><div class="wqb">${st.rev[i]
+    ?`<div class="wqans"><small>התשובה</small><p dir="auto">${E(x.a)}</p></div><div class="wqj"><button class="g${st.ok[i]===1?' on':''}" data-j="1" data-i="${i}">✔ צדקתי</button><button class="r${st.ok[i]===0?' on':''}" data-j="0" data-i="${i}">✘ טעיתי</button></div>`
+    :`<button class="big" data-rv="${i}">חשיפת התשובה</button>`}</div></article>`;
+  const sync=()=>{const n=el.querySelector('#wqn');if(!n)return;n.textContent=slide+1;el.querySelectorAll('.wqd i').forEach((d,k)=>d.classList.toggle('cur',k===slide));if(st.cur!==slide){st.cur=slide;save()}};
+  const jump=(i,smooth)=>{slide=Math.max(0,Math.min(N-1,i));const c=el.querySelector('.wqc'),s=c&&c.children[slide];if(s){const r1=s.getBoundingClientRect(),r2=c.getBoundingClientRect();c.scrollBy({left:(r1.left+r1.width/2)-(r2.left+r2.width/2),behavior:smooth?'smooth':'instant'})}sync()};   // גוללים רק את הקרוסלה עצמה
+  function Rq(){
+    el.innerHTML=`<div class="wq"><div class="wqh"><span>שאלה <b id="wqn">${slide+1}</b> מתוך ${N}</span><span>✔ ${score()} · ✘ ${graded()-score()}</span>${complete()?'<button class="wqr" data-a="res">📊 סיכום</button>':''}</div>
+      <div class="wqd">${Q.map((_,i)=>`<i data-d="${i}" class="${st.ok[i]===1?'g':st.ok[i]===0?'r':''}${i===slide?' cur':''}"></i>`).join('')}</div>
+      <div class="wqc">${Q.map(slideHtml).join('')}</div>
+      <div class="wqn"><button data-a="prev">→ הקודמת</button><button data-a="next">הבאה ←</button></div></div>`;
+    jump(slide,false);
+    const c=el.querySelector('.wqc');let tm;
+    c.onscroll=()=>{clearTimeout(tm);tm=setTimeout(()=>{const r=c.getBoundingClientRect(),m=r.left+r.width/2;let bi=0,bd=1e9;
+      [...c.children].forEach((s,i)=>{const q=s.getBoundingClientRect(),d=Math.abs(q.left+q.width/2-m);if(d<bd){bd=d;bi=i}});
+      slide=bi;sync()},80)};
+    el.querySelectorAll('[data-d]').forEach(d=>d.onclick=()=>jump(+d.dataset.d,true));
+    el.querySelector('[data-a=prev]').onclick=()=>jump(slide-1,true);el.querySelector('[data-a=next]').onclick=()=>jump(slide+1,true);
+    const rs=el.querySelector('[data-a=res]');if(rs)rs.onclick=()=>{st.view='r';save();R()};
+    el.querySelectorAll('[data-rv]').forEach(b=>b.onclick=()=>{slide=+b.dataset.rv;st.rev[slide]=1;st.cur=slide;save();Rq()});
+    el.querySelectorAll('[data-j]').forEach(b=>b.onclick=()=>{const i=+b.dataset.i,first=st.ok[i]===undefined;slide=i;st.ok[i]=+b.dataset.j;st.cur=slide;save();
+      if(complete()&&!st.shown){st.shown=1;st.view='r';save();return R()}
+      Rq();if(first&&i<N-1)setTimeout(()=>{if(el.isConnected)jump(i+1,true)},450)});
+  }
+  function fillStats(){const e=el.querySelector('.wst');if(!e||!sc)return;const cg={};WQG.forEach(([,a,b],gi)=>{cg['g'+gi]=0;for(let k=a;k<=b;k++)cg['g'+gi]+=sc['q'+k]||0});
+    const tot=Object.values(cg).reduce((a,b)=>a+b,0),ms=st.mine?+st.mine.slice(1):null,mg=ms==null?null:'g'+WQG.findIndex(([,a,b])=>ms>=a&&ms<=b);let lower=0;for(let k=0;k<score();k++)lower+=sc['q'+k]||0;
+    e.innerHTML=statsHtml(cg,WQG.map(([l],gi)=>[l+' נכונות','g'+gi]),mg)+(tot>1?`<p class="gmsg">הצלחתם יותר מ-${Math.round(lower*100/tot)}% מהשחקנים</p>`:'')}
+  function Rr(){
+    const s=score(),pct=Math.round(s*100/N);
+    el.innerHTML=`<div class="wr"><div class="wring" style="--p:${pct}%"><b>${s}</b><span>מתוך ${N}</span></div><h3>${wqLabel(s)}</h3><div class="wst"></div><div class="gctl"><button class="big" data-a="back">חזרה לשאלות</button></div></div>`;
+    el.querySelector('[data-a=back]').onclick=()=>{st.view='q';save();R()};
+    fillStats();if(sc===undefined){sc=null;gstats(g,st,save,'q'+s).then(c=>{sc=c||false;fillStats()})}
+  }
+  function R(){st.view==='r'&&complete()?Rr():Rq()}
+  R();
+}
+// ---- בית-פזמון: ציון 1-10 סלחני (פיסוק, ניקוד, אותיות גדולות/קטנות, קיצורי אנגלית, שגיאות כתיב, מלא/חסר בעברית) ----
+const EXP=[[/\bcan't\b/g,'can not'],[/\bwon't\b/g,'will not'],[/\bain't\b/g,'is not'],[/\blet's\b/g,'let us'],[/\b(\w+)n't\b/g,'$1 not'],[/\b(\w+)'re\b/g,'$1 are'],[/\b(\w+)'ve\b/g,'$1 have'],[/\b(\w+)'ll\b/g,'$1 will'],[/\b(\w+)'m\b/g,'$1 am'],[/\b(\w+)'d\b/g,'$1 would'],
+ [/\b(it|that|he|she|there|what|here|who|where|how)'s\b/g,'$1 is'],[/\b(\w+)'s\b/g,'$1'],[/(^|\s)'em\b/g,'$1them'],[/(^|\s)'cause\b/g,'$1because'],[/\bgonna\b/g,'going to'],[/\bwanna\b/g,'want to'],[/\bgotta\b/g,'got to'],[/\bgimme\b/g,'give me'],[/\blemme\b/g,'let me'],[/\bkinda\b/g,'kind of']];
+function vtoks(text){
+  const raw=String(text).normalize('NFKC').replace(/[\u0591-\u05C7]/g,'').replace(/[’‘`´]/g,"'").replace(/[״“”]/g,'"').toLowerCase().split(/\s+/).filter(Boolean),out=[];
+  raw.forEach((w,ri)=>{let t=w;for(const [re,rp] of EXP)t=t.replace(re,rp);
+    t=t.replace(/['"׳]/g,'').replace(/[־\-–—_]/g,' ').replace(/[^\p{L}\p{N}\s]/gu,'').replace(/[ךםןףץ]/g,c=>BASE[c]);
+    t.split(/\s+/).filter(Boolean).forEach(x=>out.push({t:x,ri}))});
+  return out;
+}
+const vstrip=w=>w.replace(/[וי]/g,'');
+function vsim(a,b){if(a===b)return 1;const L=Math.max(a.length,b.length);if(L<=2)return 0;let s=1-lev(a,b)/L;
+  if(/[א-ת]/.test(a)){const a2=vstrip(a),b2=vstrip(b);if(a2.length>1&&b2.length>1)s=Math.max(s,(1-lev(a2,b2)/Math.max(a2.length,b2.length))*.95)}
+  return s>=.6?s:0}
+const vwt=t=>Math.min(1.6,.6+t.length*.12);   // מילים ארוכות שוקלות קצת יותר מקצרות
+function scoreVerse(truth,guess){
+  const T=vtoks(truth),G=vtoks(guess),n=T.length,m=G.length;if(!m||!n)return{score:1,hit:new Set()};
+  const dp=Array.from({length:n+1},()=>Array(m+1).fill(0)),S=(i,j)=>vsim(T[i-1].t,G[j-1].t)*vwt(T[i-1].t);
+  for(let i=1;i<=n;i++)for(let j=1;j<=m;j++){const s=S(i,j);dp[i][j]=Math.max(dp[i-1][j],dp[i][j-1],s>0?dp[i-1][j-1]+s:0)}
+  let i=n,j=m,M=0;const hit=new Set();
+  while(i>0&&j>0){const s=S(i,j);if(s>0&&Math.abs(dp[i][j]-(dp[i-1][j-1]+s))<1e-9){M+=s;hit.add(T[i-1].ri);i--;j--}else if(dp[i-1][j]>=dp[i][j-1])i--;else j--}
+  const Wt=T.reduce((a,x)=>a+vwt(x.t),0),Wg=G.reduce((a,x)=>a+vwt(x.t),0),R=M/Wt,P=Math.min(1,M/Wg),q=R*(.8+.2*P);
+  return{score:Math.max(1,Math.min(10,Math.round(1+9*q))),hit};
+}
+const VLBL=['','רחוק מאוד','רחוק','התחלה','התחלה טובה','בסדר','טוב','טוב מאוד','מצוין','כמעט מושלם','מושלם!'];
+function initVerse(el,g){
+  const key=gk(g);let st=gload(key)||{res:null,hints:0},sc;const save=()=>gsave(key,st);
+  const hl=[g.artist&&['האמן/ית',g.artist],['שם השיר',g.name]].filter(Boolean);   // רמז ראשון: האמן, רמז שני: שם השיר
+  const lines=t=>String(t).split(/\r?\n/).map(l=>l.trim()).filter(Boolean);
+  function R(){
+    if(st.res&&sc===undefined){sc=null;gstats(g,st,save,st.res==='x'?'x':'s'+st.score).then(c=>{sc=c||false;R()})}
+    const shown=st.res?hl:hl.slice(0,st.hints||0);
+    const head=shown.length?`<div class="vh2">${shown.map(([l,v])=>`<p>${st.res?'🎵':'💡'} ${l}: <b dir="auto">${E(v)}</b></p>`).join('')}</div>`:'';
+    let h=head+`<div class="sq lyr"><small>הפזמון</small>${lines(g.chorus).map(l=>`<span class="ln" dir="auto">${E(l)}</span>`).join('')}</div>`;
+    if(!st.res)h+=`<textarea id="vIn" class="vin" dir="auto" maxlength="3000" placeholder="כתבו כאן את מילות הבית הראשון (גם משהו קרוב נחשב)…"></textarea><div class="gctl"><button data-a="skip">ויתור</button>${(st.hints||0)<hl.length?`<button data-a="hint">💡 רמז ${(st.hints||0)+1}: ${hl[st.hints||0][0]}</button>`:''}<button class="big" data-a="go">שליחה</button></div>`;
+    else{
+      let wi=0;const verse=g.verse.split(/\r?\n/).map(l=>{const ws=l.trim().split(/\s+/).filter(Boolean);if(!ws.length)return '';
+        return`<span class="ln" dir="auto">${ws.map(w=>{const ok=st.hit&&st.hit.includes(wi++);return`<span class="${ok?'vh':'vm'}">${E(w)}</span>`}).join(' ')}</span>`}).join('');
+      h+=(st.res==='x'?'<p class="gmsg">הנה הבית הראשון:</p>':`<div class="vscore"><b>${st.score}</b><span>/10 · ${VLBL[st.score]}</span></div><p class="gmsg">הבית הראשון (ירוק: זוהה, אדום: חסר)</p>`)+
+        `<div class="sq lyr orig">${verse}</div>`+(st.guess?`<div class="sq lyr mine"><small>מה שכתבתם</small>${lines(st.guess).map(l=>`<span class="ln" dir="auto">${E(l)}</span>`).join('')}</div>`:'')+
+        statsHtml(sc,[10,9,8,7,6,5,4,3,2,1].map(n=>['ציון '+n,'s'+n]).concat([['ויתרו','x']]),st.mine);
+    }
+    el.innerHTML=h;
+    const A=a=>el.querySelector(`[data-a=${a}]`);
+    if(A('skip'))A('skip').onclick=()=>{st.res='x';save();R()};
+    if(A('hint'))A('hint').onclick=()=>{const keep=el.querySelector('#vIn').value;st.hints=(st.hints||0)+1;save();R();el.querySelector('#vIn').value=keep};
+    if(A('go'))A('go').onclick=()=>{const v=el.querySelector('#vIn').value.trim();if(!v)return toast('כתבו קודם משהו');
+      const r=scoreVerse(g.verse,v);st.res='s';st.score=r.score;st.hit=[...r.hit];st.guess=v;save();R()};
+  }
+  R();
+}
+function initCharades(el,g){
+  const key=gk(g),answers=g.answer.split('|').map(x=>x.trim()),title=answers[0];let st=gload(key)||{res:null,hint:0},bad='',sc;const save=()=>gsave(key,st);
+  const mask=t=>[...t].map(c=>/\s/.test(c)?'<span class="mg"></span>':/[\p{L}\p{N}]/u.test(c)?'<span class="ml"></span>':`<span class="mp">${E(c)}</span>`).join('');
+  function R(){
+    if(st.res&&sc===undefined){sc=null;gstats(g,st,save,st.res==='ok'?'win':'x').then(c=>{sc=c||false;R()})}
+    el.innerHTML=`<div class="chw"><span class="chc">קטגוריה: ${E(g.cat)}</span><img class="ch" src="${src(g)}" alt=""${dim(g)}></div>`+(st.res?
+      `<p class="gmsg">${st.res==='ok'?'✔ נכון!':'התשובה:'} <b>${E(title)}</b></p>${statsHtml(sc,[['ניחשו','win'],['ויתרו','x']],st.mine)}`:
+      (st.hint?`<div class="mask">${mask(title)}</div>`:'')+`<input id="chIn" class="pn" dir="auto" placeholder="מה זה?" maxlength="100" autocomplete="off"><p class="gmsg">${bad||'&nbsp;'}</p><div class="gctl"><button data-a="skip">ויתור</button>${st.hint?'':'<button data-a="hint">💡 רמז: כמה אותיות?</button>'}<button class="big" data-a="go">ניחוש</button></div>`);
+    const A=a=>el.querySelector(`[data-a=${a}]`),inp=el.querySelector('#chIn');
+    if(A('skip'))A('skip').onclick=()=>{st.res='skip';save();R()};
+    if(A('hint'))A('hint').onclick=()=>{st.hint=1;save();R()};
+    if(A('go')){const go=()=>{if(!inp.value.trim())return;if(okGuess(answers,inp.value)){st.res='ok';bad='';save();R()}else{bad='לא נכון, נסו שוב';R()}};A('go').onclick=go;inp.onkeydown=e=>{if(e.key==='Enter')go()}}
+  }
+  R();
+}
+
+/* ---------- התאמת כל מסך ללא גלילה (ואם אין ברירה – גוללים בתוך המסך) ---------- */
+const fits=sc=>sc.scrollHeight<=sc.clientHeight+1;
+const LV=[[1.2,3.4,44,60],[1.15,2.9,40,50],[1.1,2.5,35,40],[1.05,2.1,30,32],[1,1.8,26,26],[.95,1.6,22,20],[.9,1.45,18,15],[.85,1.3,15,12]];
+const LVM=[[1.05,2.4,100,40],[1,2.1,100,34],[.95,1.9,100,30],[.9,1.7,100,28],[.9,1.6,100,26]];
+function fitArt(s){const sc=s.querySelector('.sc');
+  const set=([b,t,iw,ih])=>{s.style.setProperty('--bs',b);s.style.setProperty('--ts',t);s.style.setProperty('--iw',iw+'%');s.style.setProperty('--ih',ih)},mob=innerWidth<860;
+  for(const l of (mob?LVM:LV)){set(l);if(fits(sc))return}
+  if(mob)set(LVM[1]);}   // לא נכנס גם בקטן ביותר: בטלפון משאירים תמונה גדולה וגוללים בטקסט
+function fitGen(s){const sc=s.querySelector('.sc'),w=s.querySelector('.wrap');w.style.zoom='';
+  if(fits(sc))return;w.style.zoom=.76;if(!fits(sc))return;
+  let lo=.76,hi=1;for(let i=0;i<8;i++){const m=(lo+hi)/2;w.style.zoom=m;fits(sc)?lo=m:hi=m}w.style.zoom=lo;}
+function fitAll(){$$('.scr').forEach(s=>s.classList.contains('art')?fitArt(s):s.classList.contains('nonoS')?0:fitGen(s))}
+let lastW=innerWidth,ft_;
+addEventListener('resize',()=>{if(innerWidth===lastW)return;lastW=innerWidth;clearTimeout(ft_);ft_=setTimeout(build,150)});   // רק שינוי רוחב (לא שורת הכתובת בטלפון)
+document.fonts&&document.fonts.ready.then(()=>fitAll());
+
+/* ---------- הורוסקופ במסך מלא ---------- */
+function openZ(p){
+  const r=p.getBoundingClientRect(),z=document.createElement('div'),px=v=>v+'px';z.className='zm';
+  Object.assign(z.style,{top:px(r.top),left:px(r.left),width:px(r.width),height:px(r.height),borderRadius:'18px'});
+  z.innerHTML=`<button class="zx" aria-label="סגירה">✕</button><div class="zi"><i>${p.querySelector('i').textContent}</i><h3></h3><div class="zt">${p.querySelector('.t').innerHTML}</div></div>`;
+  z.querySelector('h3').textContent=p.dataset.n;document.body.appendChild(z);
+  requestAnimationFrame(()=>requestAnimationFrame(()=>z.classList.add('full')));
+  const close=()=>{document.removeEventListener('keydown',esc);const q=p.getBoundingClientRect();
+    Object.assign(z.style,{top:px(q.top),left:px(q.left),width:px(q.width),height:px(q.height),borderRadius:'18px'});z.classList.remove('full');
+    setTimeout(()=>z.remove(),520)};
+  const esc=e=>e.key==='Escape'&&close();document.addEventListener('keydown',esc);z.onclick=close;
+}
+
+/* ---------- הגדלת תמונה (כמו ההורוסקופ) ---------- */
+function openImg(fig){
+  const im=fig.querySelector('img'),r=im.getBoundingClientRect(),z=document.createElement('div'),px=v=>v+'px',cap=fig.querySelector('figcaption');z.className='zm lb';
+  Object.assign(z.style,{top:px(r.top),left:px(r.left),width:px(r.width),height:px(r.height),borderRadius:'14px'});
+  z.innerHTML=`<img src="${im.src}" alt=""><button class="lbx" aria-label="סגירה">✕</button><div class="lbh">לחצו על התמונה ללייק 👍</div><div class="lbc">${cap?E(cap.textContent):''}</div>`;document.body.appendChild(z);
+  requestAnimationFrame(()=>requestAnimationFrame(()=>z.classList.add('full')));setTimeout(()=>{const h=z.querySelector('.lbh');if(h)h.style.opacity=0},2600);
+  const big=z.querySelector('img'),touch=matchMedia('(hover:none) and (pointer:coarse)').matches;   // לייקים: רק במכשיר מגע (טלפון)
+  if(!touch)z.querySelector('.lbh').remove();
+  const close=()=>{document.removeEventListener('keydown',esc);const q=fig.getBoundingClientRect();
+    Object.assign(z.style,{top:px(q.top),left:px(q.left),width:px(q.width),height:px(q.height),borderRadius:'14px'});z.classList.remove('full');setTimeout(()=>z.remove(),520)};
+  const esc=e=>e.key==='Escape'&&close();document.addEventListener('keydown',esc);
+  const like=(x,y)=>{const n=document.createElement('span');n.className='lk';n.textContent='👍';
+    n.style.cssText=`left:${x}px;top:${y}px;--dx:${Math.round(Math.random()*240-120)}px;--dy:${-Math.round(140+Math.random()*180)}px;--rot:${Math.round(Math.random()*70-35)}deg;font-size:${28+Math.round(Math.random()*18)}px`;
+    n.onanimationend=()=>n.remove();if(z.querySelectorAll('.lk').length<80)z.appendChild(n)};
+  z.onclick=e=>{if(e.target.closest('.lbx')||!touch)return close();if(!z.classList.contains('full'))return;
+    const W=z.clientWidth,H=z.clientHeight,nw=big.naturalWidth||1,nh=big.naturalHeight||1,k=Math.min(W/nw,H/nh),dw=nw*k,dh=nh*k,x0=(W-dw)/2,y0=(H-dh)/2;
+    if(e.clientX>=x0&&e.clientX<=x0+dw&&e.clientY>=y0&&e.clientY<=y0+dh)like(e.clientX,e.clientY);else close()};   // לחיצה על התמונה = לייק; מחוץ לה = סגירה
+}
+
+/* ---------- התחלה ---------- */
+async function init(){
+  $('#err').classList.remove('show');
+  try{items=(await api('data')).items;booted=true}catch(e){$('#err').classList.add('show');return}
+  if(tpw&&!demo){try{await api('auth?as=translator',{method:'POST',body:'{}'});translator=true}catch{tpw='';sessionStorage.removeItem('tpw')}}
+  if(pw){try{await api('auth',{method:'POST',body:'{}'});editor=true}catch{pw='';editor=false;sessionStorage.removeItem('pw')}
+    if(editor){try{items=(await api('data')).items}catch{}}}
+  renderEd();
+  // מחכים רגע לגופנים כדי שהמסכים לא ייזזו אחרי הטעינה
+  if(document.fonts)await Promise.race([Promise.all([document.fonts.load('16px Rubik'),document.fonts.load('16px "Secular One"')]).catch(()=>{}),new Promise(r=>setTimeout(r,1200))]);
+  build();
+}
+$('#retry').onclick=init;
+if(sessionStorage.getItem('demo')){try{Object.keys(localStorage).filter(k=>/^g2?_d\d+_/.test(k)).forEach(k=>localStorage.removeItem(k))}catch{}demo=true;DEMO.items=[];DEMO.n=0;demoSeed();document.title='הקיבוצון (הדגמה)';pw='';tpw=''}
+init();
+</script>
+<script>
+/* ---------- English version: dictionary-based translation of the built-in text ---------- */
+if(EN){
+const D={
+// top bar / sidebar / generic
+'תפריט':'Menu','על כתבי נשרים':'By the Nesharim reporters','הקיבוצון':'The Kibbutzon','ביטול':'Cancel','שמירה':'Save','סגירה':'Close','ניסיון חוזר':'Try again',
+'לא הצלחנו לטעון את העיתון. בדקו חיבור לאינטרנט ונסו שוב.':'We couldn\'t load the paper. Check your connection and try again.',
+'📰 כתבות':'📰 Articles','🎮 משחקים':'🎮 Games',
+'● מצב עורך':'● Editor mode','✍️ כתבה חדשה':'✍️ New article','⚙️ עדכון תוכן':'⚙️ Manage content','🔮 הורוסקופ':'🔮 Horoscope','🎂 יום הולדת':'🎂 Birthday','📊 סקר':'📊 Poll',
+'🧩 קישורית – תור':'🧩 Connections – queue','🔤 לינגו – תור':'🔤 Lingo – queue','🎵 גס דה סונג – תור':'🎵 Guess the Song – queue','🙈 נראהלי – תור':'🙈 Charades – queue','🎼 בית-פזמון – תור':'🎼 Verse & Chorus – queue','❓ סופ"ש שאלות – תור':'❓ Weekend Quiz – queue','⭐ המלצות – תור':'⭐ Recommendations – queue',
+'יציאה ממצב עורך':'Exit editor mode','● מצב מתרגם':'● Translator mode','לחצו על 🌐 ליד כל פריט כדי לתרגם אותו לאנגלית':'Click 🌐 next to any item to translate it into English','יציאה ממצב מתרגם':'Exit translator mode',
+'✍️ הציעו כתבה':'✍️ Suggest an article','💡 הציעו שאלה לסופ"ש שאלות':'💡 Suggest a Weekend Quiz question','🔒 כניסת עורכים / מתרגמים':'🔒 Editor / translator login',
+'מצב עורך (הדגמה): בלי סיסמה':'Editor mode (demo): no password','מצב מתרגם (הדגמה): בלי סיסמה':'Translator mode (demo): no password',
+// sections
+'כתבות':'Articles','תמונות מהשבוע':'Photos of the Week','ציטוטים':'Quotes','וידויים':'Confessions','וידויים של קיבוצניקים עירוניים':'Confessions of Urban Kibbutzniks','המלצת היום':'Today\'s Recommendation','הורוסקופ':'Horoscope','סקר':'Poll','ימי הולדת':'Birthdays','🎉 מזל טוב 🎂':'🎉 Happy Birthday! 🎂','לוח מודעות':'Bulletin Board','אירועים קרובים':'Upcoming Events','משחקים':'Games',
+'קישורית':'Connections','לינגו':'Lingo','גס דה סונג':'Guess the Song','נראהלי':'Charades','בית-פזמון':'Verse & Chorus','סופ"ש שאלות':'Weekend Quiz',
+'＋ העלאת תמונה':'＋ Upload a photo','＋ הוספת ציטוט':'＋ Add a quote','＋ הוספת וידוי':'＋ Add a confession','＋ הוספת המלצה':'＋ Add a recommendation','＋ הוספת פתק':'＋ Add a note','＋ הוספת אירוע':'＋ Add an event','＋ הציעו שאלה':'＋ Suggest a question','＋ הוספה לתור':'＋ Add to queue',
+'🗑 מחיקת הכל':'🗑 Delete all','📋 תור':'📋 Queue','מחיקה':'Delete','עריכה':'Edit','תרגום לאנגלית':'Translate into English','הוספה לחידון':'Add to quiz','למעלה':'Up','למטה':'Down',
+'עדיין ריק – תהיו הראשונים!':'Nothing here yet – be the first!','אין המלצה להיום – אפשר להוסיף!':'No recommendation today – add one!','עדיין אין פתקים על הלוח – תלו את הראשון!':'No notes on the board yet – pin the first one!','אין אירועים קרובים כרגע.':'No upcoming events right now.','החליקו הצידה לעוד אירועים':'Swipe sideways for more events',
+'המליץ/ה':'Recommended by','במאי/ת':'Director','יוצר/ת':'Creator','מחבר/ת':'Author','מפתח/ת':'Developer','מגיש/ה':'Host','אמן/ית':'Artist',
+'סרט':'Movie','סדרה':'Series','ספר':'Book','משחק':'Game','פודקאסט':'Podcast','מוזיקה':'Music','שיר':'Song','תוכנית':'TV show','הצגה':'Play','ציטוט':'Quote','מפורסם':'Celebrity','מקום':'Place','פתגם':'Proverb','מאכל':'Food',
+// zodiac
+'טלה':'Aries','שור':'Taurus','תאומים':'Gemini','סרטן':'Cancer','אריה':'Leo','בתולה':'Virgo','מאזניים':'Libra','עקרב':'Scorpio','קשת':'Sagittarius','גדי':'Capricorn','דלי':'Aquarius','דגים':'Pisces',
+// poll
+'הצגת תוצאות':'Show results','השם שלכם (חובה)':'Your name (required)','נא להזין שם לפני ההצבעה':'Please enter your name before voting','ההצבעה נקלטה ✔':'Vote recorded ✔',
+// forms
+'הוספת ציטוט':'Add a quote','מי אמר?':'Who said it?','הציטוט':'The quote','הוספת וידוי (אנונימי)':'Add a confession (anonymous)','הוידוי':'The confession','העלאת תמונה מהשבוע':'Upload a photo of the week','תמונה':'Image','כיתוב קצר (לא חובה)':'Short caption (optional)',
+'הוספת אירוע קרוב':'Add an upcoming event','תמונה / הזמנה (חובה)':'Image / invitation (required)','שם האירוע':'Event name','תאריך סיום האירוע':'Event end date','הוספת יום הולדת':'Add a birthday','שם':'Name','תאריך לידה':'Date of birth',
+'כתבה חדשה – תחכה לאישור עורך':'New article – will await editor approval','כותרת':'Title','הטקסט':'Text','תמונה (לא חובה)':'Image (optional)','תאריך סיום (עד מתי הכתבה רלוונטית)':'End date (until when the article is relevant)',
+'עדכון הורוסקופ (מחליף את הקיים)':'Update horoscope (replaces the current one)','לכל מזל: [שם המזל] ומתחתיו הטקסט':'For each sign: [sign name] followed by its text','לא נמצאו מזלות בפורמט [שם המזל]':'No signs found in the [sign name] format',
+'סקר חדש (מחליף את הקיים)':'New poll (replaces the current one)','השאלה':'The question','אפשרויות – אחת בכל שורה (2 עד 8)':'Options – one per line (2 to 8)','סוג הסקר':'Poll type','אנונימי':'Anonymous','דורש למלא שם בהצבעה':'Requires a name to vote','נדרשות לפחות שתי אפשרויות':'At least two options are required',
+'קישורית חדשה לתור':'New Connections puzzle for the queue','4 שורות, בכל אחת: כותרת הקבוצה: מילה, מילה, מילה, מילה':'4 lines, each: group title: word, word, word, word','נדרשות 4 שורות, בכל אחת כותרת וארבע מילים':'4 lines are required, each with a title and four words',
+'מילה חדשה ללינגו':'New word for Lingo','מילה בת 5 אותיות':'5-letter word','בדיקת מילון בניחושים':'Dictionary check for guesses','לאשר רק מילים שנמצאות במילוג (מומלץ)':'Accept only dictionary words (recommended)','לאשר כל צירוף של 5 אותיות':'Accept any 5-letter combination','המילה חייבת להיות בת 5 אותיות בעברית':'The word must be 5 Hebrew letters','The word must be 5 letters (a-z)':'The word must be 5 letters (a-z)',
+'שיר חדש לגס דה סונג':'New song for Guess the Song','שם השיר (אפשר כמה ניסוחים מקובלים, מופרדים ב-|)':'Song title (several accepted spellings, separated by |)','שם האמן/ית':'Artist name','קטע מהשיר (המקור)':'Song excerpt (original)','תרגום הקטע':'Clue text (translation / paraphrase of the excerpt)',
+'משימה חדשה לנראהלי':'New Charades task','תמונה שמרמזת על המילה/הביטוי':'Image hinting at the word/phrase','המילה / הביטוי (אפשר כמה ניסוחים מקובלים, מופרדים ב-|)':'The word / phrase (several accepted spellings, separated by |)','קטגוריה (מוצגת לשחקן)':'Category (shown to the player)',
+'שיר חדש לבית-פזמון':'New song for Verse & Chorus','שם השיר':'Song title','מילות הפזמון (מוצג לשחקנים)':'Chorus lyrics (shown to players)','מילות הבית הראשון (התשובה)':'First verse lyrics (the answer)',
+'המלצה ליום מיום':'Recommendation for a day','כניסת עורכים / מתרגמים':'Editor / translator login','סיסמה':'Password','חידון חדש לסופ"ש שאלות':'New Weekend Quiz','שם החידון (לא חובה)':'Quiz name (optional)','בדיוק 20 שורות, בכל אחת: שאלה | תשובה':'Exactly 20 lines, each: question | answer','שפת המשחק':'Game language',
+'הצעת שאלה לסופ"ש שאלות':'Suggest a Weekend Quiz question','התשובה':'The answer','השם שלכם (לא חובה)':'Your name (optional)','פתק חדש ללוח המודעות':'New note for the bulletin board','מה כותבים בפתק?':'What should the note say?','כמה זמן להשאיר על הלוח?':'How long should it stay on the board?',
+'יום אחד':'1 day','יומיים':'2 days','3 ימים':'3 days','4 ימים (ברירת מחדל)':'4 days (default)','5 ימים':'5 days','6 ימים':'6 days','שבוע':'1 week','כניסת מתרגמים':'Translator login','סיסמת מתרגם':'Translator password',
+'קטגוריה':'Category','למה ממליצים? (חובה)':'Why do you recommend it? (required)','שם הממליץ/ה (לא חובה)':'Your name (optional)','תמונה / כריכה (לא חובה)':'Image / cover (optional)',
+'שם הסרט':'Movie title','במאי/ת (לא חובה)':'Director (optional)','איפה אפשר לצפות (לא חובה)':'Where to watch (optional)','שם הסדרה':'Series title','יוצר/ת (לא חובה)':'Creator (optional)','שם הספר':'Book title','איפה להשיג (לא חובה)':'Where to get it (optional)','שם המשחק':'Game title','מפתח/ת (לא חובה)':'Developer (optional)','על מה משחקים (לא חובה)':'Platform (optional)','שם הפודקאסט':'Podcast title','מגיש/ה (לא חובה)':'Host (optional)','איפה להאזין (לא חובה)':'Where to listen (optional)','שם האלבום / היצירה':'Album / work title',
+'עברית':'עברית','💡 הצעות מהקהל (':'','אין הצעות כרגע':'No suggestions right now','(השאירו ריק כדי לשמור את הקיימת)':'(leave empty to keep the current one)',
+'כתבות ממתינות לאישור':'Articles awaiting approval','תאריך סיום – עד מתי הכתבה רלוונטית':'End date – until when the article is relevant','דחייה':'Reject','אישור':'Approve','אין כתבות שממתינות לאישור.':'No articles are awaiting approval.','נא לבחור תאריך סיום':'Please choose an end date','הכתבה אושרה ✔':'Article approved ✔',
+'ציור':'Drawing','חידון':'Quiz','20 שאלות':'20 questions','לינגו – תור המילים':'Lingo – word queue','גס דה סונג – תור השירים':'Guess the Song – song queue','נראהלי – תור המשימות':'Charades – task queue','בית-פזמון – תור השירים':'Verse & Chorus – song queue','קישורית – תור הלוחות':'Connections – puzzle queue','סופ"ש שאלות – תור החידונים (אחד לכל סופ"ש)':'Weekend Quiz – quiz queue (one per weekend)','המלצות – תור (עד שבוע קדימה)':'Recommendations – queue (up to a week ahead)',
+'בכל יום עולה הפריט הראשון בתור. אחרי שהיום נגמר הוא נמחק והבא בתור עולה.':'Each day the first item in the queue is shown. When the day ends it is removed and the next one takes its place.','היום':'Today','התור ריק – אין משחק היום.':'The queue is empty – no game today.',
+'שם האומר':'Speaker name','כיתוב':'Caption','איפה':'Where','למה ממליצים':'Why recommended','שם הממליץ/ה':'Recommender\'s name','הפתק':'Note',
+// toasts / errors
+'נוסף בהצלחה ✔':'Added successfully ✔','נשמר ✔':'Saved ✔','ההצעה נשלחה, תודה! 💡':'Suggestion sent, thank you! 💡','הפתק נוסף ללוח ✔':'Note added to the board ✔','ההמלצה נוספה ותעלה בתורה ✔':'Recommendation added – it will appear in its turn ✔','הכתבה נשלחה ומחכה לאישור עורך ✔':'Article sent – awaiting editor approval ✔',
+'נא למלא את כל השדות':'Please fill in all fields','נא לבחור תמונה':'Please choose an image','ברוכים הבאים, עורכים ✔':'Welcome, editors ✔','ברוכים הבאים, מתרגמים ✔':'Welcome, translators ✔','התרגום נשמר ✔':'Translation saved ✔','מוחק…':'Deleting…','נמחק ✔':'Deleted ✔','שגיאה':'Error',
+'נדרשת סיסמת עורך':'Editor password required','נדרשת סיסמת מתרגם':'Translator password required','סיסמה שגויה':'Wrong password','לא נמצא':'Not found','הפריט לא נמצא':'Item not found','הסקר לא נמצא':'Poll not found','נא להזין שם':'Please enter a name','כבר הצבעתם בסקר הזה':'You already voted in this poll',
+'סיסמת המתרגם לא התקבלה, נכנסתם מחדש כאורחים':'The translator password was not accepted – you are now a guest again','אי אפשר לתרגם פריט כזה':'This item cannot be translated','סוג לא מוכר':'Unknown type','התמונה חייבת להיות JPEG':'The image must be a JPEG','התמונה גדולה מדי':'The image is too large','חסרה תמונה':'An image is missing','חסר שם או ציטוט':'A name or quote is missing','חסר וידוי':'The confession is missing','חסר שם או תאריך סיום':'A name or end date is missing','חסר שם או תאריך':'A name or date is missing','חסרה כותרת או טקסט':'A title or text is missing','חסר טקסט לפתק':'The note text is missing','נדרשות שאלה ותשובה':'A question and answer are required','חסר טקסט':'Text is missing','יש יותר מדי הצעות כרגע':'There are too many suggestions right now','לוח המודעות מלא כרגע':'The bulletin board is full right now','יש יותר מדי כתבות שממתינות לאישור':'There are too many articles awaiting approval','נדרשות בדיוק 20 שאלות, לכל אחת תשובה':'Exactly 20 questions are required, each with an answer','אפשרות לא תקינה':'Invalid option','המשחק לא נמצא':'Game not found','שגיאת שרת':'Server error','בקשה לא תקינה':'Invalid request','מילה לא תקינה':'Invalid word','גודל לוח לא תקין':'Invalid size',
+'תור ההמלצות מלא: אפשר עד 7 המלצות (היום ו-6 ימים קדימה). נסו שוב מחר':'The recommendation queue is full: up to 7 recommendations (today and 6 days ahead). Try again tomorrow',
+'מצב הדגמה מקומי: הנתונים לא נשמרים. כניסת עורכים בכל סיסמה. Alt+Shift+D שוב יוצא.':'Local demo mode: data is not saved. Log in as editor with any password. Press Alt+Shift+D again to exit.',
+// games – general
+'מצאו ארבע קבוצות של ארבע מילים עם מכנה משותף':'Find four groups of four words that share something in common','נחשו את המילה בת 5 האותיות. ירוק: אות במקום הנכון, צהוב: האות במילה אבל במקום אחר':'Guess the 5-letter word. Green: right letter in the right place. Yellow: the letter is in the word but elsewhere.','לפניכם תרגום של קטע משיר ישראלי. נחשו מהו השיר':'Here is a clue for a song. Guess which song it is.','התמונה רומזת למילה או לביטוי. הקטגוריה מופיעה מעליה':'The picture hints at a word or phrase. The category is shown above it.',
+'לפניכם הפזמון. כתבו את מילות הבית הראשון: מקבלים ציון מ-1 עד 10, והציון סלחני לטעויות כתיב, ניסוח ופיסוק. יש שני רמזים: האמן ושם השיר':'Here is the chorus. Write the words of the first verse: you get a score from 1 to 10, and scoring is forgiving about spelling, wording and punctuation. There are two hints: the artist and the song title.','גוללים בין 20 השאלות. חושפים את התשובה ומסמנים בעצמכם אם צדקתם או טעיתם':'Scroll through the 20 questions. Reveal the answer and mark for yourself whether you got it right.',
+'🔒 סגור לקוראים עד חמישי ב-20:00 (אתם רואים אותו כעורכים)':'🔒 Closed to readers until Thursday 20:00 (you can see it as an editor)',
+'ללא טעויות':'No mistakes','טעות אחת':'1 mistake','לא הצליחו':'Did not succeed','🎉 כל הכבוד! פתרתם את כל הקבוצות':'🎉 Well done! You solved all the groups','לא נורא, הנה הפתרון':'Never mind, here is the solution','ערבוב':'Shuffle','ביטול בחירה':'Clear selection','סמנו מילה אחת ולחצו: יסומן עוד אחד מהקבוצה שלה, בעלות של פסילה':'Select one word and press: another word from its group will be selected, at the cost of a strike','💡 רמז (פסילה)':'💡 Hint (costs a strike)','שליחה':'Submit',
+'רמז: סימנתי עוד מילה מאותה קבוצה (עלה בפסילה)':'Hint: I selected another word from the same group (cost a strike)','נכון! ✔':'Correct! ✔','כמעט! שלוש מתוך הארבע שייכות לאותה קבוצה':'Almost! Three of the four belong to the same group','לא נכון, נסו שוב':'Not right, try again',
+'המילה הייתה:':'The word was:','בודק במילון…':'Checking the dictionary…','המילה לא נמצאה במילון – נסו מילה אחרת':'Word not found in the dictionary – try another one','צריך 5 אותיות':'You need 5 letters','שליחה ':'Enter','מחיקה ':'Delete',
+'תרגום של קטע מהשיר':'A clue from the song','✔ נכון!':'✔ Correct!','התשובה:':'The answer:','הקטע המקורי':'The original excerpt','ויתרו':'Gave up','ניחשו':'Guessed it','איזה שיר זה?':'Which song is this?','ויתור':'Give up','💡 רמז: מי האמן?':'💡 Hint: who is the artist?','ניחוש':'Guess',
+'קטגוריה:':'Category:','מה זה?':'What is it?','💡 רמז: כמה אותיות?':'💡 Hint: how many letters?',
+'הפזמון':'The chorus','כתבו כאן את מילות הבית הראשון (גם משהו קרוב נחשב)…':'Write the first verse here (something close counts too)…','הנה הבית הראשון:':'Here is the first verse:','הבית הראשון (ירוק: זוהה, אדום: חסר)':'The first verse (green: found, red: missing)','מה שכתבתם':'What you wrote','כתבו קודם משהו':'Write something first',
+'רחוק מאוד':'Very far','רחוק':'Far','התחלה':'A start','התחלה טובה':'A good start','בסדר':'Okay','טוב':'Good','טוב מאוד':'Very good','מצוין':'Excellent','כמעט מושלם':'Almost perfect','מושלם!':'Perfect!','האמן/ית':'Artist','שם השיר ':'Song title','🎵 האמן/ית:':'🎵 Artist:','🎵 שם השיר:':'🎵 Song title:','💡 שם השיר:':'💡 Song title:','💡 האמן/ית:':'💡 Artist:',
+'חשיפת התשובה':'Reveal the answer','התשובה ':'The answer','✔ צדקתי':'✔ I got it right','✘ טעיתי':'✘ I got it wrong','📊 סיכום':'📊 Summary','→ הקודמת':'← Previous','הבאה ←':'Next →','חזרה לשאלות':'Back to the questions','מושלם! 🏆':'Perfect! 🏆','מצוין! 🌟':'Excellent! 🌟','יפה מאוד 👏':'Very nice 👏','לא רע בכלל 🙂':'Not bad at all 🙂','יש מקום להשתפר 💪':'Room to improve 💪','בפעם הבאה! 😅':'Next time! 😅',
+'לחצו על התמונה ללייק 👍':'Tap the image to send a like 👍','הצגת':'Show',
+'הסיסמה לא התקבלה בשרת, נכנסתם מחדש כאורחים. היכנסו שוב כעורכים (אם זה חוזר: בדקו ש-EDITOR_PASSWORD מוגדר ב-Netlify)':'The password was not accepted by the server – you are a guest again. Log in again as an editor (if this keeps happening, check that EDITOR_PASSWORD is set in Netlify).',
+};
+const T=(c)=>D[c]!==undefined?D[c]:c;
+const P=[
+[/^📥 כתבות ממתינות \((\d+)\)$/,'📥 Pending articles ($1)'],[/^💡 הצעות לסופ"ש שאלות \((\d+)\)$/,'💡 Weekend Quiz suggestions ($1)'],
+[/^💡 הצעות מהקהל \((\d+)\)$/,'💡 Suggestions from readers ($1)'],
+[/^אפשרות (\d+)$/,'Option $1'],[/^מזל (\d+)$/,'Sign $1'],[/^(\d+) טעויות$/,'$1 mistakes'],
+[/^ניסיון (\d+)$/,'Attempt $1'],[/^🎉 כל הכבוד! ניחשתם ב-(\d+) ניסיונות$/,'🎉 Well done! You got it in $1 attempts'],
+[/^איך הלך לאחרים · שחקן אחד$/,'How others did · 1 player'],[/^איך הלך לאחרים · (\d+) שחקנים$/,'How others did · $1 players'],
+[/^שאלה (\d+)$/,'Question $1'],[/^שאלה$/,'Question'],[/^מתוך (\d+)$/,'of $1'],[/^(.+) נכונות$/,'$1 correct'],[/^ציון (\d+)$/,'Score $1'],[/^הצלחתם יותר מ-(\d+)% מהשחקנים$/,'You did better than $1% of players'],
+[/^שאלה (\d+) מתוך (\d+)$/,'Question $1 of $2'],[/^נדרשות בדיוק 20 שורות בפורמט שאלה \| תשובה \(נמצאו (\d+)\)$/,'Exactly 20 lines in the format question | answer are required ($1 found)'],
+[/^(תודה שהצבעתם! )?סה״כ (\d+) הצבעות$/,(m,a,n)=>(a?'Thank you for voting! ':'')+'Total: '+n+' votes'],
+[/^קטגוריה: (.+)$/,(m,c)=>'Category: '+T(c)],[/^💡 רמז (\d): (.+)$/,(m,n,l)=>'💡 Hint '+n+': '+T(l)],[/^💡 האמן\/ית:$/,'💡 Artist:'],
+[/^שיר (\d+) מתוך (\d+)$/,'Song $1 of $2'],[/^פסילות שנותרו: (.+)$/,'Strikes left: $1'],[/^(.+) · (.+)$/,(m,a,b)=>a+' · '+T(b)],[/^למחוק את כל (.+) \((\d+)\)\? אי אפשר לבטל\.$/,(m,l,n)=>'Delete all '+n+' '+({'הציטוטים':'quotes','הוידויים':'confessions','התמונות':'photos','האירועים':'events','הפתקים':'notes','הכתבות':'articles','ימי ההולדת':'birthdays'}[l]||'items')+'? This cannot be undone.'],
+[/^לדחות ולמחוק את הכתבה\?$/,'Reject and delete this article?'],
+];
+const HEB=/[\u0590-\u05FF]/;
+function trs(s){
+  const m=s.match(/^(\s*)([\s\S]*?)(\s*)$/),core=m[2];if(!core||!HEB.test(core))return s;
+  let out=D[core];
+  if(out===undefined)for(const [re,rp] of P){const r=core.match(re);if(r){out=typeof rp==='function'?rp(...r):core.replace(re,rp);break}}
+  return out===undefined?s:m[1]+out+m[3];
+}
+const SKIP=new Set(['SCRIPT','STYLE','TEXTAREA','INPUT']);
+function trNode(n){if(n.nodeType===3){if(n.parentNode&&SKIP.has(n.parentNode.nodeName))return;const v=trs(n.nodeValue);if(v!==n.nodeValue)n.nodeValue=v}}
+function trAttrs(e){for(const a of ['placeholder','title','aria-label','alt']){const v=e.getAttribute&&e.getAttribute(a);if(v&&HEB.test(v)){const t=trs(v);if(t!==v)e.setAttribute(a,t)}}}
+function trTree(root){
+  if(root.nodeType===3)return trNode(root);if(root.nodeType!==1||root.nodeName==='SCRIPT'||root.nodeName==='STYLE')return;
+  trAttrs(root);const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT|NodeFilter.SHOW_ELEMENT);let n;
+  while(n=w.nextNode()){if(n.nodeType===3)trNode(n);else trAttrs(n)}
+}
+document.title='The Kibbutzon';
+const _confirm=window.confirm.bind(window);window.confirm=m=>_confirm(trs(String(m)));
+new MutationObserver(ms=>{for(const m of ms){if(m.type==='childList')m.addedNodes.forEach(trTree);else if(m.type==='characterData')trNode(m.target);else if(m.type==='attributes')trAttrs(m.target)}})
+  .observe(document.documentElement,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['placeholder','title','aria-label','alt']});
+trTree(document.body);
+window.__trs=trs;
+}
+</script>
+</body>
+</html>
